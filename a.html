@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arpège RH — SAS RPG</title>
+<style>
+:root{
+  --ink:#16211C;--soft:#5A6560;--faint:#8B948F;--line:#E3E1DA;--line2:#C9C6BC;
+  --bg:#F6F5F1;--card:#FFF;
+  --nav:#16211C;--nav-2:#243430;--nav-txt:#B9C4BE;
+  --resto:#9A4A2E;--potager:#3D6B45;--giroult:#6B5A2E;
+  --stop:#A32D2D;--stop-bg:#FBEBEB;
+  --warn:#8A6410;--warn-bg:#FCF4E1;
+  --ok:#2E6146;--ok-bg:#EAF2EC;
+  --info:#2C5578;--info-bg:#EAF1F7;
+  --violet:#5B4A7A;--violet-bg:#F0ECF5;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --ed:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+nav.side{background:var(--nav);color:var(--nav-txt);padding:18px 14px;display:flex;flex-direction:column;gap:2px}
+@media(max-width:900px){nav.side{flex-direction:row;flex-wrap:wrap;padding:12px;gap:6px;align-items:center}}
+.logo{font-family:var(--ed);font-size:20px;color:#fff;padding:0 8px 2px}
+.logo small{display:block;font-family:var(--ui);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#71827B;margin-top:3px}
+.navsec{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:#5F726B;padding:18px 8px 6px}
+@media(max-width:900px){.navsec{display:none}.logo{flex:1}}
+nav.side button{font:inherit;font-size:13.5px;text-align:left;background:none;border:0;color:var(--nav-txt);padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%}
+@media(max-width:900px){nav.side button{width:auto}}
+nav.side button:hover,nav.side button.on{background:var(--nav-2);color:#fff}
+nav.side .ico{width:15px;text-align:center;opacity:.85;font-size:13px}
+nav.side .badge{margin-left:auto;background:var(--stop);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:9px;font-variant-numeric:tabular-nums}
+.side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid #2B3B36;font-size:11.5px;color:#71827B}
+@media(max-width:900px){.side-foot{display:none}}
+main{min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.topbar h1{margin:0;font-family:var(--ed);font-size:21px;font-weight:normal}
+.crumb{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2px}
+.grow{flex:1}
+.content{padding:24px 26px 60px;max-width:1180px}
+@media(max-width:600px){.topbar{padding:12px 16px}.content{padding:18px 16px 50px}}
+.btn{font:inherit;font-size:13.5px;cursor:pointer;padding:8px 15px;border-radius:6px;background:var(--ink);color:#fff;border:1px solid var(--ink);white-space:nowrap}
+.btn:hover:not(:disabled){background:#0C1512}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.btn.sec:hover:not(:disabled){background:#F1EFE9}
+.btn.sm{padding:5px 11px;font-size:12.5px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lnk{font:inherit;background:none;border:0;color:var(--info);cursor:pointer;padding:0;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px 16px}
+.kpi .k{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-family:var(--ed);font-size:26px;margin-top:5px;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .v small{font-family:var(--ui);font-size:12px;color:var(--faint)}
+.kpi .s{font-size:11.5px;color:var(--faint);margin-top:6px}
+.kpi .s .up{color:var(--stop)}.kpi .s .dn{color:var(--ok)}
+.sec{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.sec h2{margin:0;font-family:var(--ed);font-size:17px;font-weight:normal}
+.sec .c{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.card+.sec{margin-top:28px}
+.alert{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.pill{font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap;font-weight:600}
+.alert.s .pill{background:var(--stop-bg);color:var(--stop)}
+.alert.w .pill{background:var(--warn-bg);color:var(--warn)}
+.alert.i .pill{background:var(--info-bg);color:var(--info)}
+.alert .who{font-family:var(--ed);font-size:15.5px}
+.alert .what{font-size:12.5px;color:var(--soft);margin-top:1px}
+@media(max-width:600px){.alert{grid-template-columns:auto 1fr}.alert>*:last-child{grid-column:1/-1;justify-self:start}}
+.filters{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.filters input[type=search]{font:inherit;font-size:13.5px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);min-width:200px;flex:1}
+.filters select,.filters input{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.filters input:focus,.filters select:focus{outline:2px solid var(--ink);outline-offset:-1px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:#FBFAF7;font-weight:600;white-space:nowrap}
+th.r,td.r{text-align:right}
+td{padding:11px 14px;border-bottom:1px solid #EFEDE7;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.clic{cursor:pointer}
+tbody tr.clic:hover td{background:#FBFAF7}
+tr.grp td{background:#F3F1EB;padding:8px 14px;border-bottom:1px solid var(--line)}
+.grp .g{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--soft);flex-wrap:wrap}
+.grp .g .n{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
+.bar-l{width:3px;height:15px;border-radius:2px;display:inline-block}
+.nm{font-family:var(--ed);font-size:15.5px;line-height:1.2}
+.sb{font-size:11.5px;color:var(--faint)}
+.chip{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:4px;white-space:nowrap;font-weight:600}
+.chip.cdi{background:var(--ok-bg);color:var(--ok)}
+.chip.cdd{background:var(--info-bg);color:var(--info)}
+.chip.sais{background:#ECF2ED;color:var(--potager)}
+.chip.essai{background:var(--warn-bg);color:var(--warn)}
+.chip.stage{background:var(--violet-bg);color:var(--violet)}
+.chip.out{background:#F0EEE8;color:var(--soft)}
+@media(max-width:760px){.hide-sm{display:none}}
+.empty{padding:38px 20px;text-align:center;color:var(--faint);font-size:13.5px}
+.phead{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin-bottom:18px}
+.phead .top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.phead h2{margin:0;font-family:var(--ed);font-size:25px;font-weight:normal;line-height:1.15}
+.phead .role{font-size:13px;color:var(--soft);margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.phead .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{font:inherit;font-size:13.5px;background:none;border:0;border-bottom:2px solid transparent;padding:9px 14px;cursor:pointer;color:var(--soft);white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:1px;background:var(--line)}
+.dl>div{background:var(--card);padding:13px 16px}
+.dl .k{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.dl .v{margin-top:3px;font-size:14.5px}
+.dl .v.ed{font-family:var(--ed);font-size:16px}
+.mis{color:var(--stop)}
+.tl{padding:18px 20px}
+.ev{position:relative;padding:0 0 18px 22px;border-left:2px solid var(--line);margin-left:5px}
+.ev:last-child{padding-bottom:0;border-left-color:transparent}
+.ev::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--line2)}
+.ev.cur::before{background:var(--potager);border-color:var(--potager)}
+.ev.out::before{background:var(--stop);border-color:var(--stop)}
+.ev .d{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ev .t{font-family:var(--ed);font-size:16px;margin-top:1px}
+.ev .s{font-size:12.5px;color:var(--soft)}
+.ev .delta{font-size:11.5px;color:var(--ok);font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;background:rgba(22,33,28,.32);opacity:0;pointer-events:none;transition:opacity .18s;z-index:20}
+.ov.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);transform:translateX(100%);transition:transform .22s cubic-bezier(.3,.8,.3,1);z-index:21;display:flex;flex-direction:column}
+.panel.on{transform:none}
+.phd{background:var(--card);border-bottom:1px solid var(--line);padding:15px 22px;display:flex;align-items:center;gap:12px}
+.phd .t{font-family:var(--ed);font-size:18px}
+.phd .s{font-size:11.5px;color:var(--faint);margin-top:1px}
+.x{font:inherit;font-size:19px;background:none;border:0;cursor:pointer;color:var(--faint);padding:4px 8px;margin-left:auto;border-radius:5px}
+.x:hover{background:#F1EFE9;color:var(--ink)}
+.pbody{flex:1;overflow:auto;padding:20px 22px}
+.pfoot{background:var(--card);border-top:1px solid var(--line);padding:13px 22px;display:flex;gap:10px;align-items:center}
+.pfoot .note{font-size:11.5px;color:var(--faint);margin-left:auto;text-align:right}
+.steps{display:flex;gap:6px;margin-bottom:18px}
+.steps i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.fld{margin-bottom:14px}.fld:last-child{margin-bottom:0}
+label{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:5px;font-weight:600}
+input,select{font:inherit;font-size:14px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--ink);outline-offset:-1px}
+input.lock{background:#F2F1EC;color:var(--soft)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.r2,.r3{grid-template-columns:1fr}}
+.hint{font-size:11.5px;color:var(--faint);margin:4px 0 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.box+.box{margin-top:12px}
+.boxh{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:0 0 12px;font-weight:600}
+.opts{display:grid;gap:9px}
+button.opt{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px 15px;cursor:pointer;display:block;width:100%}
+button.opt:hover:not(:disabled){border-color:var(--ink)}
+button.opt.sel{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+button.opt:disabled{opacity:.4;cursor:not-allowed}
+button.opt .t{font-family:var(--ed);font-size:16px;display:block}
+button.opt .d{font-size:12px;color:var(--faint);display:block;margin-top:3px}
+.ck{display:flex;gap:10px;padding:11px 13px;border-radius:6px;margin-bottom:8px;font-size:13px;line-height:1.45}
+.ck .i{font-size:10px;font-weight:700;letter-spacing:.06em;flex:0 0 auto;padding-top:2px}
+.ck.stop{background:var(--stop-bg);color:#5E1A1A}
+.ck.warn{background:var(--warn-bg);color:#5B4308}
+.ck.ok{background:var(--ok-bg);color:#204934}
+.ck.info{background:var(--info-bg);color:#1F3D57}
+.ck b{font-weight:600}
+.doc{background:#fff;border:1px solid var(--line);border-radius:6px;padding:30px 34px;font-family:var(--ed);font-size:12.6px;line-height:1.62;color:#111}
+.doc .lh{text-align:center;margin-bottom:20px;font-size:11.5px;line-height:1.45;color:#6B6B63}
+.doc .lh b{display:block;font-size:15px;letter-spacing:.14em;color:#111}
+.doc .lh i{font-style:italic;display:block;margin-bottom:5px}
+.doc h3{text-align:center;font-size:12.5px;letter-spacing:.05em;margin:0 0 18px;text-transform:uppercase;font-weight:bold}
+.doc h4{font-size:11.5px;letter-spacing:.03em;margin:16px 0 6px;font-weight:bold;text-transform:uppercase}
+.doc p{margin:0 0 8px;text-align:justify}
+.doc ul{margin:0 0 8px;padding-left:19px}
+.doc .rt{text-align:right}
+.doc .ft{margin-top:22px;padding-top:10px;border-top:1px solid #EEE;text-align:center;font-size:10px;color:#8A7A4E;line-height:1.5}
+.doc .sig{display:flex;justify-content:space-between;margin-top:24px;font-size:12px}
+.doc mark{background:#FBF1C7;padding:0 1px}
+.doc .calc{background:#DEEBF7;padding:0 2px}
+.doc .mis{background:var(--stop-bg);color:var(--stop);padding:0 3px;border-bottom:1px dotted var(--stop)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--faint);margin-top:10px}
+.leg i{font-style:normal;padding:0 5px;border-radius:2px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;font-size:13.5px;z-index:40;opacity:0;transition:all .22s;max-width:90vw}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.demo{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--warn);background:var(--warn-bg);border:1px solid #E8D5A6;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px 12px;margin-bottom:22px}
+.chart .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.chart .hd h3{margin:0;font-family:var(--ed);font-size:16px;font-weight:normal}
+.chart .hd .lg{margin-left:auto;display:flex;gap:12px;font-size:11px;color:var(--faint)}
+.chart .hd .lg i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
+svg .gl{stroke:#EFEDE7;stroke-width:1}
+svg .lb{font-size:9.5px;fill:#8B948F;font-family:var(--ui)}
+svg .bs{fill:#B7C4BB}svg .bi{fill:#D8CBA8}
+svg .bs.on{fill:#3D6B45}svg .bi.on{fill:#6B5A2E}
+.ano{border-bottom:1px solid var(--line);padding:16px 18px}
+.ano:last-child{border-bottom:0}
+.ano .hd{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ano .ti{font-family:var(--ed);font-size:17px;line-height:1.25;flex:1;min-width:200px}
+.ano .co{font-size:13.5px;color:var(--soft);margin-top:8px;line-height:1.55}
+.ano .qu{font-size:13.5px;margin-top:9px;padding:9px 12px;background:#F7F6F1;border-left:3px solid var(--line2);line-height:1.5}
+.ano .qu b{font-weight:600;color:var(--soft);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:3px}
+.ano .pe{font-size:12px;color:var(--faint);margin-top:8px}
+.ano .ac{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.st{font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px;font-weight:600;white-space:nowrap}
+.st.ouvert{background:#F0EEE8;color:var(--soft)}
+.st.corriger{background:var(--stop-bg);color:var(--stop)}
+.st.exception{background:var(--info-bg);color:var(--info)}
+.st.regle{background:var(--ok-bg);color:var(--ok)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:22px}
+@media(max-width:600px){.cmp{grid-template-columns:1fr}}
+.cmp>div{background:var(--card);padding:16px 18px}
+.cmp .mo{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.cmp .va{font-family:var(--ed);font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1}
+.cmp .dt{font-size:12.5px;margin-top:8px;color:var(--faint)}
+.cmp .up{color:var(--stop);font-weight:600}.cmp .dn{color:var(--ok);font-weight:600}
+.brk{display:grid;gap:1px;background:var(--line);margin-top:12px}
+.brk>div{background:var(--card);display:flex;justify-content:space-between;padding:7px 0;font-size:13px;background:none}
+.brk .l{color:var(--soft)}.brk .v{font-variant-numeric:tabular-nums}
+.rep{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center}
+@media(max-width:620px){.rep{grid-template-columns:1fr;gap:14px}}
+.rep .lg2{display:grid;gap:7px}
+.rep .li{display:grid;grid-template-columns:12px 1fr auto auto;gap:10px;align-items:center;font-size:13px}
+.rep .sw{width:12px;height:12px;border-radius:3px}
+.rep .li .n{color:var(--soft)}
+.rep .li .c{font-variant-numeric:tabular-nums;font-weight:600}
+.rep .li .m{font-variant-numeric:tabular-nums;color:var(--faint);font-size:12px;min-width:74px;text-align:right}
+.dn-mid{font-family:var(--ed);font-size:26px;fill:var(--ink)}
+.dn-sub{font-size:9.5px;fill:var(--faint);letter-spacing:.09em;text-transform:uppercase;font-family:var(--ui)}
+tr.sgrp td{background:#FAF9F5;padding:6px 14px 6px 26px;border-bottom:1px solid #EFEDE7}
+.sgrp .g2{display:flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.sgrp .g2 .n{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:400}
+tr.ssgrp td{background:#FCFBF8;padding:5px 14px 5px 42px;border-bottom:1px solid #F2F0EA}
+.ssgrp .g3{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--faint);font-style:italic}
+.ssgrp .g3 .n{margin-left:auto;font-style:normal}
+.ssgrp .g3::before{content:"";width:14px;height:1px;background:var(--line2)}
+.seg2{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-left:auto}
+.seg2 button{font:inherit;font-size:12px;background:var(--card);border:0;padding:6px 12px;cursor:pointer;color:var(--faint)}
+.seg2 button+button{border-left:1px solid var(--line)}
+.seg2 button.on{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="logo">Arpège RH<small>SAS RPG</small></div>
+    <div class="navsec">Pilotage</div>
+    <button data-v="dash"><span class="ico">◱</span>Tableau de bord<span class="badge" id="nb-al"></span></button>
+    <div class="navsec">Personnel</div>
+    <button data-v="team"><span class="ico">◇</span>Équipe</button>
+    <button data-v="docs"><span class="ico">▤</span>Documents</button>
+    <button data-v="interim"><span class="ico">⇄</span>Intérim</button>
+    <button data-v="confo"><span class="ico">⚑</span>Conformité<span class="badge" id="nb-an"></span></button>
+    <div class="navsec">Configuration</div>
+    <button data-v="ref"><span class="ico">≡</span>Référentiel</button>
+    <div class="side-foot">Maquette de test<br>Données fictives</div>
+  </nav>
+  <main>
+    <div class="topbar">
+      <div><p class="crumb" id="crumb">Pilotage</p><h1 id="title">Tableau de bord</h1></div>
+      <div class="grow"></div><span class="demo">Maquette</span>
+      <button class="btn" id="cta">Ajouter</button>
+    </div>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+<div class="ov" id="ov"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true">
+  <div class="phd"><div><div class="t" id="p-t">—</div><div class="s" id="p-s"></div></div><button class="x" id="p-x">✕</button></div>
+  <div class="pbody" id="p-body"></div>
+  <div class="pfoot"><button class="btn sec" id="p-back">Retour</button><button class="btn" id="p-next">Continuer</button><span class="note" id="p-note"></span></div>
+</aside>
+<div class="toast" id="toast"></div>
+<script>
+const TODAY=new Date("2026-08-13T00:00:00");
+const DEMO=false;
+const SITES={
+  arpege:{nom:"84 rue de Varenne",court:"Varenne",ville:"75007 Paris",regime:"hcr",col:"#9A4A2E",siret:"332 963 891 00012",
+    conv:"Convention Collective Nationale des Hôtels, Cafés, Restaurants du 30 avril 1997 et de ses avenants",org:"URSSAF"},
+  gros_chesnay:{nom:"Château du Gros Chesnay",court:"Gros Chesnay",ville:"72210 Fillé-sur-Sarthe",regime:"potager",col:"#3D6B45",siret:"332 963 891 00053",
+    conv:"convention collective Production Agricole et CUMA",org:"MSA"},
+  bois_giroult:{nom:"Bois Giroult",court:"Bois Giroult",ville:"27240 Mesnils-sur-Iton",regime:"potager",col:"#6B5A2E",siret:"332 963 891 00061",
+    conv:"convention collective Production Agricole et CUMA",org:"MSA"}
+};
+let POSTES={
+  hcr:[
+    {id:"directrice_generale",l:"Directrice générale",n:"V",e:"3",h:20,s:6000,statut:"cadre",pole:"admin",rk:1},
+    {id:"directeur_salle",l:"Directeur de salle",n:"V",e:"2",h:null,s:6113,statut:"cadre, forfait 218 jours",pole:"salle",spole:"service",rk:20},
+    {id:"resp_operations",l:"Responsable opérations et marketing",n:"V",e:"1",h:39,s:6000,statut:"cadre",pole:"admin",rk:2},
+    {id:"receptionniste",l:"Réceptionniste",n:"V",e:"1",h:39,s:4952,statut:"cadre",pole:"salle",spole:"reception",rk:10},
+    {id:"premier_mh",l:"1er maître d'hôtel",n:"IV",e:"2",h:39,s:4000,statut:"agent de maîtrise",pole:"salle",spole:"service",rk:21},
+    {id:"sous_chef",l:"Sous-chef",n:"IV",e:"2",h:39,s:4000,statut:"agent de maîtrise",pole:"cuisine",rk:40},
+    {id:"chef_partie_confirme",l:"Chef de partie confirmé",n:"IV",e:"2",h:39,s:3350,statut:"agent de maîtrise",pole:"cuisine",rk:41},
+    {id:"maitre_hotel",l:"Maître d'hôtel",n:"IV",e:"2",h:43,s:3400,statut:"agent de maîtrise",pole:"salle",spole:"service",rk:22},
+    {id:"chef_partie",l:"Chef de partie",n:"II",e:"2",h:39,s:3600,pole:"cuisine",rk:42},
+    {id:"sommelier_exec",l:"Sommelier exécutif",n:"III",e:"3",h:43,s:3400,pole:"salle",spole:"sommellerie",rk:30},
+    {id:"chef_rang",l:"Chef de rang",n:"III",e:"1",h:43,s:2850,pole:"salle",spole:"service",rk:23},
+    {id:"demi_chef_partie",l:"Demi-chef de partie",n:"II",e:"1",h:39,s:2700,pole:"cuisine",rk:43},
+    {id:"cuisinier",l:"Cuisinier",n:"II",e:"2",h:39,s:2350,pole:"cuisine",rk:44},
+    {id:"sommelier",l:"Sommelier",n:"I",e:"3",h:39,s:2850,pole:"salle",spole:"sommellerie",rk:31},
+    {id:"receptionniste_soir",l:"Réceptionniste du soir",n:"II",e:"1",h:39,s:2270,pole:"salle",spole:"reception",rk:11},
+    {id:"commis_cuisine",l:"Commis de cuisine",n:"I",e:"3",h:43,s:2358,pole:"cuisine",rk:45},
+    {id:"commis_salle",l:"Commis de salle",n:"I",e:"2",h:43,s:2358,pole:"salle",spole:"service",rk:24},
+    {id:"plongeur",l:"Plongeur",n:"I",e:"2",h:39,s:2102,pole:"net",rk:50},
+    {id:"employe_menage",l:"Employé de ménage",n:"I",e:"2",h:39,s:2062,pole:"net",rk:51},
+    {id:"homme_menage",l:"Homme de ménage",n:"I",e:"2",h:35,s:1867,pole:"net",rk:52},
+    {id:"apprenti",l:"Apprenti",n:"I",e:"2",h:39,s:null,rk:90},
+    {id:"stagiaire",l:"Stagiaire",n:null,e:null,h:42,s:null,rk:91}],
+  potager:[
+    {id:"maraicher_chef",l:"Maraîcher en chef",n:"10",e:"197",c:"197",h:35,s:4024,statut:"cadre",pole:"potager",rk:1},
+    {id:"resp_potager",l:"Responsable du potager",n:"10",e:"197",c:"197",h:35,s:3414,statut:"cadre",pole:"potager",rk:2},
+    {id:"agent_prod_p10",l:"Agent de production — palier 10",n:"10",e:"197",c:"197",h:35,s:2958,statut:"cadre",pole:"potager",rk:3},
+    {id:"agent_prod_p6",l:"Agent de production — palier 6",n:"6",e:"52",c:"52",h:35,s:2099,statut:"ouvrier",pole:"potager",rk:4},
+    {id:"agent_prod_p3",l:"Agent de production — palier 3",n:"3",e:"17",c:"17",h:35,s:2035,statut:"ouvrier",pole:"potager",rk:5},
+    {id:"agent_prod_p2",l:"Agent de production — palier 2",n:"2",e:"12",c:"12",h:35,s:2000,statut:"ouvrier",pole:"potager",rk:6},
+    {id:"agent_prod_p1",l:"Agent de production — palier 1",n:"1",e:"9",c:"9",h:35,s:1896,statut:"ouvrier",pole:"potager",rk:7}]
+};
+let PARAM={smic:12.31,mg:4.35,pretMax:4900,pretTaux:5,pretDuree:12,cddMin:30,cp:25};
+const MISSIONS={
+  agent_prod:["Désherbage, bouturage, repiquage, plantation, arrachage, semences","Cueillette, éclaircissage, arrosage, nettoyage","Conditionnement, manutention","Suivi des commandes paniers","Élaboration des paniers","Transport de marchandises"],
+  commis_salle:["Préparer la salle avant le service","Assurer le débarrassage et le redressage entre les services","Maintenir la propreté des zones de travail","Transmettre les informations entre la salle et la cuisine"],
+  chef_rang:["Accueillir et accompagner les clients","Présenter le menu et l'univers du Chef et des potagers","Prendre les commandes et assurer leur transmission","Superviser le travail du commis de salle"],
+  maitre_hotel:["Assurer un accueil personnalisé à chaque client","Superviser l'ensemble du service","Coordonner les équipes de salle","Former et encadrer les membres de l'équipe"]
+};
+MISSIONS.agent_prod_tp=MISSIONS.agent_prod;MISSIONS.agent_prod_saison=MISSIONS.agent_prod;
+const NATURES={cdi:"CDI",cdd_rempl:"CDD remplacement",cdd_surcroit:"CDD surcroît",saisonnier:"Saisonnier",avenant:"Avenant",stage:"Convention de stage",apprentissage:"Contrat d'apprentissage"};
+const DOCS=[
+  {id:"contrat",l:"Contrat de travail",d:"Nouveau contrat ou avenant"},
+  {id:"attestation",l:"Attestation de travail",d:"Aucune saisie, tout vient de la fiche"},
+  {id:"rupture_essai",l:"Rupture de période d'essai",d:"Délai de prévenance calculé"},
+  {id:"med",l:"Mise en demeure",d:"Absence injustifiée"},
+  {id:"pret",l:"Contrat de prêt",d:"Plafond 4 900 € · 5 % · 12 mois"},
+  {id:"import",l:"Document importé",d:"Pièce reçue, rattachée à la fiche"}
+];
+let SAL=[{"id":1,"ty":"sal","pr":"Elodie","no":"ARNAUD","g":"f","na":"","ad":"4 rue Davy, 75017 Paris","sj":"fr","site":"arpege","ent":"2025-01-07","out":null,"h":[{"d":"2025-01-07","p":"sommelier_exec","hh":39,"s":3500.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":2,"ty":"sal","pr":"Kevin","no":"BARBAULT","g":"m","na":"","ad":"6 rue Paul Prouteau, 92250 La Garenne-Colombes","sj":"fr","site":"arpege","ent":"2026-02-16","out":null,"h":[{"d":"2026-02-16","p":"maitre_hotel","hh":43,"s":3400.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":3,"ty":"sal","pr":"Paulina","no":"BARTECKA","g":"f","na":"","ad":"13 rue Eugène Sue, 75018 Paris","sj":"fr","site":"arpege","ent":"2025-09-08","out":null,"h":[{"d":"2025-09-08","p":"chef_partie_confirme","hh":39,"s":3350.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":4,"ty":"sal","pr":"Arthur","no":"BESSE","g":"m","na":"","ad":"40 rue de Torcy, 75018 Paris","sj":"fr","site":"arpege","ent":"2026-06-22","out":null,"h":[{"d":"2026-06-22","p":"chef_rang","hh":43,"s":2850.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":5,"ty":"sal","pr":"Vincent","no":"BONNENFANT","g":"m","na":"","ad":"5 rue Auguste Lemaire, 92260 Fontenay-aux-Roses","sj":"fr","site":"arpege","ent":"2026-07-13","out":null,"h":[{"d":"2026-07-13","p":"commis_salle","hh":43,"s":2357.73,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":6,"ty":"sal","pr":"Gabriele","no":"CECCHINATO","g":"m","na":"","ad":"18 rue de la Chaise, 75007 Paris","sj":"fr","site":"arpege","ent":"2025-09-22","out":null,"h":[{"d":"2025-09-22","p":"demi_chef_partie","hh":39,"s":2700.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":7,"ty":"sal","pr":"Seoyeon","no":"CHONG","g":"f","na":"","ad":"8 rue Marsoulan, 75012 Paris","sj":"fr","site":"arpege","ent":"2024-12-02","out":null,"h":[{"d":"2024-12-02","p":"demi_chef_partie","hh":39,"s":2700.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":8,"ty":"sal","pr":"Marouha","no":"CISSOKO","g":"m","na":"","ad":"5 rue de la Petite Pierre, 75011 Paris","sj":"fr","site":"arpege","ent":"1989-03-01","out":null,"h":[{"d":"1989-03-01","p":"plongeur","hh":39,"s":2529.37,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":9,"ty":"sal","pr":"Marie","no":"DAUREL","g":"f","na":"","ad":"195 rue Galliéni, 92100 Boulogne-Billancourt","sj":"fr","site":"arpege","ent":"2025-03-03","out":null,"h":[{"d":"2025-03-03","p":"sommelier","hh":39,"s":2850.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":10,"ty":"sal","pr":"Pierre","no":"DELAVENNE","g":"m","na":"","ad":"15 rue de l'Abbé Grégoire, 75006 Paris","sj":"fr","site":"arpege","ent":"2025-09-22","out":null,"h":[{"d":"2025-09-22","p":"commis_cuisine","hh":39,"s":2350.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":11,"ty":"sal","pr":"Ladji","no":"GACKOU","g":"m","na":"","ad":"16 rue Salvador Allende, 93240 Stains","sj":"fr","site":"arpege","ent":"1989-02-01","out":null,"h":[{"d":"1989-02-01","p":"chef_partie","hh":39,"s":3600.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":12,"ty":"app","pr":"Vincent","no":"GIUJUZZA","g":"m","na":"","ad":"36 avenue Joseph Élie Ceccaldi, 83200 Toulon","sj":"fr","site":"arpege","ent":"2025-09-01","out":null,"h":[{"d":"2025-09-01","p":"apprenti","hh":35,"s":1867.06,"nat":"apprentissage","m":"Situation au 31 juillet 2026 (bulletin de paie)"}],"pole":"cuisine"},{"id":13,"ty":"sal","pr":"Maryline","no":"JUSTINE","g":"f","na":"","ad":"36 rue du Vieux Pont, 92000 Nanterre","sj":"fr","site":"arpege","ent":"2025-08-14","out":null,"h":[{"d":"2025-08-14","p":"sommelier","hh":39,"s":2850.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":14,"ty":"sal","pr":"Arthur","no":"KAMATARI","g":"m","na":"","ad":"117 boulevard Richard Lenoir, 75011 Paris","sj":"fr","site":"arpege","ent":"2026-04-20","out":null,"h":[{"d":"2026-04-20","p":"sommelier_exec","hh":43,"s":3400.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":15,"ty":"sal","pr":"Shilah","no":"KANYOMOZI","g":"f","na":"","ad":"9 place Louis Aragon, 93160 Noisy-le-Grand","sj":"fr","site":"arpege","ent":"2026-02-17","out":null,"h":[{"d":"2026-02-17","p":"commis_salle","hh":43,"s":2357.73,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":16,"ty":"sal","pr":"Evangelia","no":"KARAGKOU","g":"f","na":"","ad":"15 rue Jean et Marie Moinon, 75010 Paris","sj":"fr","site":"arpege","ent":"2026-07-27","out":null,"h":[{"d":"2026-07-27","p":"commis_cuisine","hh":43,"s":2357.73,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":17,"ty":"sal","pr":"Sounkoun","no":"KEITA","g":"m","na":"","ad":"57 rue Robespierre, 93170 Bagnolet","sj":"fr","site":"arpege","ent":"2024-12-09","out":null,"h":[{"d":"2024-12-09","p":"homme_menage","hh":35,"s":1867.06,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":18,"ty":"app","pr":"Milan","no":"LAFFILLE","g":"m","na":"","ad":"52 rue Eugène Carrière, 75018 Paris","sj":"fr","site":"arpege","ent":"2026-02-23","out":null,"h":[{"d":"2026-02-23","p":"apprenti","hh":39,"s":2101.73,"nat":"apprentissage","m":"Situation au 31 juillet 2026 (bulletin de paie)"}],"pole":"salle","spole":"sommellerie"},{"id":19,"ty":"sal","pr":"Mathys","no":"LAPLACE","g":"m","na":"","ad":"72 route des Écoles, 74410 Saint-Jorioz","sj":"fr","site":"arpege","ent":"2025-03-10","out":null,"h":[{"d":"2025-03-10","p":"demi_chef_partie","hh":39,"s":2700.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":20,"ty":"sal","pr":"Louis","no":"LEGRET PASSARD","g":"m","na":"","ad":"10 rue Alibert, 75010 Paris","sj":"fr","site":"arpege","ent":"2024-01-08","out":null,"h":[{"d":"2024-01-08","p":"chef_partie_confirme","hh":39,"s":3350.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":21,"ty":"app","pr":"Victor","no":"LEVEQUE","g":"m","na":"","ad":"3 impasse des Elfes, 34980 Saint-Clément-de-Rivière","sj":"fr","site":"arpege","ent":"2025-09-01","out":null,"h":[{"d":"2025-09-01","p":"apprenti","hh":35,"s":1306.94,"nat":"apprentissage","m":"Situation au 31 juillet 2026 (bulletin de paie)"}],"pole":"admin"},{"id":22,"ty":"sal","pr":"Jonathan","no":"LOKONGE","g":"m","na":"","ad":"32 rue Oberkampf, 91100 Corbeil-Essonnes","sj":"fr","site":"arpege","ent":"2025-05-19","out":null,"h":[{"d":"2025-05-19","p":"commis_salle","hh":39,"s":2350.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":23,"ty":"sal","pr":"Slimane","no":"LOUNICI","g":"m","na":"","ad":"4 rue des Boucheries, 93200 Saint-Denis","sj":"fr","site":"arpege","ent":"2025-05-07","out":null,"h":[{"d":"2025-05-07","p":"commis_salle","hh":39,"s":2350.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":24,"ty":"sal","pr":"Dorota","no":"MALARECKA","g":"f","na":"","ad":"20 rue Clos Feuquières, 75015 Paris","sj":"fr","site":"arpege","ent":"2022-08-01","out":null,"arret":{"d":"2026-07-01","motif":"arrêt maladie"},"h":[{"d":"2022-08-01","p":"employe_menage","hh":39,"s":2062.45,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":25,"ty":"sal","pr":"Minjae","no":"KIM","g":"f","na":"","ad":"17 rue Vasco de Gama, 75015 Paris","sj":"fr","site":"arpege","ent":"2025-04-22","out":null,"h":[{"d":"2025-04-22","p":"sous_chef","hh":39,"s":4000.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":26,"ty":"sal","pr":"Sarah","no":"MORDELLES","g":"f","na":"","ad":"5 chemin de Coecilian, 29570 Camaret-sur-Mer","sj":"fr","site":"arpege","ent":"2025-11-10","out":null,"h":[{"d":"2025-11-10","p":"chef_rang","hh":43,"s":2850.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":27,"ty":"sal","pr":"Leslie","no":"NERET","g":"f","na":"","ad":"26 rue Dombasle, 93130 Noisy-le-Sec","sj":"fr","site":"arpege","ent":"2013-09-16","out":null,"h":[{"d":"2013-09-16","p":"premier_mh","hh":39,"s":4000.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":28,"ty":"sal","pr":"Angel Esthère","no":"NGUIA MAKOSSO","g":"f","na":"","ad":"10 rue Jean Moulin, 95210 Saint-Gratien","sj":"fr","site":"arpege","ent":"2023-01-09","out":null,"h":[{"d":"2023-01-09","p":"receptionniste_soir","hh":39,"s":2269.89,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":29,"ty":"sal","pr":"Stéphanie","no":"PELAPRAT","g":"f","na":"","ad":"24 rue Singer, 75116 Paris","sj":"fr","site":"arpege","ent":"2023-01-04","out":null,"h":[{"d":"2023-01-04","p":"directrice_generale","hh":20,"s":6000.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":30,"ty":"sal","pr":"Enrica","no":"PRESSANTO","g":"f","na":"","ad":"95 boulevard Voltaire, 75011 Paris","sj":"fr","site":"arpege","ent":"2025-01-06","out":null,"h":[{"d":"2025-01-06","p":"resp_operations","hh":39,"s":6000.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":31,"ty":"sal","pr":"Arnaud","no":"REMINGOL","g":"m","na":"","ad":"28 rue du Clos, 35830 Betton","sj":"fr","site":"arpege","ent":"2018-04-16","out":null,"h":[{"d":"2018-04-16","p":"directeur_salle","hh":0,"s":6112.54,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":32,"ty":"sal","pr":"Fleur","no":"REZIGA","g":"f","na":"","ad":"218 avenue du Général Leclerc, 78220 Viroflay","sj":"fr","site":"arpege","ent":"2009-11-30","out":null,"h":[{"d":"2009-11-30","p":"receptionniste","hh":39,"s":4952.42,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":33,"ty":"sal","pr":"Armelle","no":"RIOU","g":"f","na":"","ad":"314 rue Saint-Jacques, 75005 Paris","sj":"fr","site":"arpege","ent":"2024-09-25","out":null,"h":[{"d":"2024-09-25","p":"maitre_hotel","hh":43,"s":3400.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":34,"ty":"sal","pr":"Emiliano","no":"ROJAS ARMENDARIZ","g":"m","na":"","ad":"1 mail Fernand Pouillon, 92360 Meudon","sj":"fr","site":"arpege","ent":"2025-08-18","out":null,"h":[{"d":"2025-08-18","p":"cuisinier","hh":39,"s":2350.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":35,"ty":"sal","pr":"Lassana","no":"SAOUNERA","g":"m","na":"","ad":"26 avenue Jean Moulin, 93100 Montreuil","sj":"fr","site":"arpege","ent":"2016-10-01","out":null,"h":[{"d":"2016-10-01","p":"plongeur","hh":39,"s":2101.73,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":36,"ty":"sal","pr":"Lassana","no":"SISSOKO","g":"m","na":"","ad":"5-7 rue de la Petite Pierre, 75011 Paris","sj":"fr","site":"arpege","ent":"1992-07-27","out":null,"h":[{"d":"1992-07-27","p":"plongeur","hh":39,"s":2529.4,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":37,"ty":"stg","pr":"Siyuan","no":"QI","g":"m","na":"","ad":"5 allée des Marronniers, 92220 Bagneux","sj":"fr","site":"arpege","ent":"2026-03-09","out":null,"h":[{"d":"2026-03-09","p":"stagiaire","hh":42,"s":724.5,"nat":"stage","m":"Situation au 31 juillet 2026 (bulletin de paie)"}],"ecole":"","tuteur":"","grat":724.5,"fin":"","pole":"cuisine"},{"id":38,"ty":"stg","pr":"Stevens","no":"VOELKER","g":"m","na":"","ad":"13 rue des Charmettes, 92140 Clamart","sj":"fr","site":"arpege","ent":"2026-02-23","out":null,"h":[{"d":"2026-02-23","p":"stagiaire","hh":42,"s":724.5,"nat":"stage","m":"Situation au 31 juillet 2026 (bulletin de paie)"}],"ecole":"","tuteur":"","grat":724.5,"fin":"","pole":"cuisine"},{"id":39,"ty":"stg","pr":"Minsoo","no":"KIM","g":"m","na":"","ad":"12 boulevard Richard Wallace, 92800 Puteaux","sj":"fr","site":"arpege","ent":"2026-04-01","out":"2026-07-31","h":[{"d":"2026-04-01","p":"stagiaire","hh":42,"s":724.5,"nat":"stage","m":"Situation au 31 juillet 2026 (bulletin de paie)"}],"ecole":"","tuteur":"","grat":724.5,"fin":"2026-07-31","pole":"cuisine"},{"id":40,"ty":"stg","pr":"Jean-Matisse","no":"MONTMARTIN","g":"m","na":"","ad":"2 rue des Mûriers, 43120 Monistrol-sur-Loire","sj":"fr","site":"arpege","ent":"2026-04-13","out":"2026-07-13","h":[{"d":"2026-04-13","p":"stagiaire","hh":42,"s":283.5,"nat":"stage","m":"Situation au 31 juillet 2026 (bulletin de paie)"}],"ecole":"","tuteur":"","grat":283.5,"fin":"2026-07-13","pole":"cuisine"},{"id":41,"ty":"sal","pr":"Sylvain","no":"PICARD","g":"m","na":"","ad":"Le Prégilon, 72210 La Suze-sur-Sarthe","sj":"fr","site":"gros_chesnay","ent":"2002-05-01","out":null,"arret":{"d":"2026-06-29","motif":"arrêt maladie"},"h":[{"d":"2002-05-01","p":"maraicher_chef","hh":35,"s":4024.14,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":42,"ty":"sal","pr":"Mickael","no":"TOUBLANT","g":"m","na":"","ad":"La Haute Monnerie, 72510 Saint-Jean-de-la-Motte","sj":"fr","site":"gros_chesnay","ent":"2006-01-02","out":null,"h":[{"d":"2006-01-02","p":"agent_prod_p10","hh":35,"s":2958.09,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":43,"ty":"sal","pr":"Adrien","no":"ROUILLARD","g":"m","na":"","ad":"Route de l'Espérance, 72330 Yvré-le-Pôlin","sj":"fr","site":"gros_chesnay","ent":"2020-01-01","out":null,"arret":{"d":"2026-07-01","motif":"arrêt maladie"},"h":[{"d":"2020-01-01","p":"agent_prod_p6","hh":35,"s":2098.53,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":44,"ty":"sal","pr":"Graziella","no":"TIXERANT","g":"f","na":"","ad":"118 rue Pierre Pavoine, 72100 Le Mans","sj":"fr","site":"gros_chesnay","ent":"2024-05-06","out":null,"h":[{"d":"2024-05-06","p":"agent_prod_p2","hh":35,"s":2000.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":45,"ty":"sal","pr":"Julie","no":"LAUNAY","g":"f","na":"","ad":"235 boulevard Jean-Jacques Rousseau, 72100 Le Mans","sj":"fr","site":"gros_chesnay","ent":"2026-02-02","out":null,"h":[{"d":"2026-02-02","p":"agent_prod_p2","hh":35,"s":2021.72,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":46,"ty":"sal","pr":"Marie","no":"DESILES","g":"f","na":"","ad":"Les Grands Martrais, 72700 Spay","sj":"fr","site":"gros_chesnay","ent":"2026-03-01","out":null,"h":[{"d":"2026-03-01","p":"agent_prod_p6","hh":17.5,"s":1050.0,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":47,"ty":"sal","pr":"Alexis","no":"MAUBOUSSIN","g":"m","na":"","ad":"17 route de Parcé, 72270 Malicorne-sur-Sarthe","sj":"fr","site":"gros_chesnay","ent":"2026-05-26","out":null,"h":[{"d":"2026-05-26","p":"agent_prod_p1","hh":35,"s":1895.88,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":48,"ty":"sal","pr":"Leelou","no":"OUADEC","g":"f","na":"","ad":"13 allée de la Mission, 72270 Villaines-sous-Malicorne","sj":"fr","site":"gros_chesnay","ent":"2026-06-22","out":"2026-07-24","h":[{"d":"2026-06-22","p":"agent_prod_p1","hh":35,"s":1867.06,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":49,"ty":"sal","pr":"Alexandra","no":"MARIGNIER","g":"f","na":"","ad":"10 rue du 8 Mai 1945, 28260 Anet","sj":"fr","site":"bois_giroult","ent":"2021-11-02","out":null,"h":[{"d":"2021-11-02","p":"resp_potager","hh":35,"s":3414.19,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":50,"ty":"sal","pr":"Roberto","no":"CONTRA MOLINAS","g":"m","na":"","ad":"498 rue des Mineurs, 27240 Damville","sj":"fr","site":"bois_giroult","ent":"2019-11-25","out":null,"h":[{"d":"2019-11-25","p":"agent_prod_p3","hh":35,"s":2035.33,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":51,"ty":"sal","pr":"Gwendoline","no":"CONTRA MOLINAS","g":"f","na":"","ad":"67 allée des Platanes, 27190 La Bonneville-sur-Iton","sj":"fr","site":"bois_giroult","ent":"2023-09-06","out":null,"h":[{"d":"2023-09-06","p":"agent_prod_p2","hh":35,"s":1957.51,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]},{"id":52,"ty":"sal","pr":"Régis","no":"BIGNON","g":"m","na":"","ad":"115 chemin de Vilette, 27160 Sainte-Marie-d'Attez","sj":"fr","site":"bois_giroult","ent":"2025-12-05","out":null,"h":[{"d":"2025-12-05","p":"agent_prod_p6","hh":16,"s":1311.92,"nat":"cdi","m":"Situation au 31 juillet 2026 (bulletin de paie)"}]}];
+let nextId=53;
+let INTERIM=[
+ {id:1,num:"12000873",ag:"Agri-Intérim",site:"gros_chesnay",d:"2026-07-31",deb:"2026-06-29",fin:"2026-08-02",
+  nb:10,qualif:"Maraîcher",h:558,ht:13028.10,ttc:15633.72}
+];
+let nextIt=2;
+let JOURNAL=[];
+let nextJ=1;
+
+const $=i=>document.getElementById(i);
+const eur=n=>Number(n).toLocaleString("fr-FR",{maximumFractionDigits:0})+" €";
+const eur2=n=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const dfr=v=>v?new Date(v+"T00:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):null;
+const dc=v=>v?new Date(v+"T00:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"}):"—";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const M=v=>'<mark>'+esc(v)+'</mark>',C=v=>'<span class="calc">'+esc(v)+'</span>',X=t=>'<span class="mis">'+esc(t)+'</span>';
+const f=(v,t)=>v?M(v):X(t);
+const iso=d=>d.toISOString().slice(0,10);
+const jours=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000);
+function addMois(d,m){const x=new Date(d+"T00:00:00"),j=x.getDate();x.setMonth(x.getMonth()+m);if(x.getDate()<j)x.setDate(0);return iso(x);}
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const ymLabel=ym=>{const a=ym.split("-");return MOIS[+a[1]-1]+" "+a[0];};
+const ymShort=ym=>{const a=ym.split("-");return MOIS[+a[1]-1].slice(0,3)+" "+a[0].slice(2);};
+function ymAdd(ym,n){const a=ym.split("-").map(Number);const d=new Date(a[0],a[1]-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+const ymFin=ym=>{const a=ym.split("-").map(Number);return iso(new Date(a[0],a[1],0));};
+const ymDeb=ym=>ym+"-01";
+function lettres(n){
+  const u=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"];
+  const d={20:"vingt",30:"trente",40:"quarante",50:"cinquante",60:"soixante",80:"quatre-vingt"};
+  function c(n){if(n<17)return u[n];if(n<20)return "dix-"+u[n-10];
+    if(n<100){const t=Math.floor(n/10)*10,r=n%10;
+      if(t===70)return r?"soixante-"+c(10+r):"soixante-dix";
+      if(t===90)return r?"quatre-vingt-"+c(10+r):"quatre-vingt-dix";
+      return d[t]+(r?(r===1&&t!==80?"-et-un":"-"+u[r]):(t===80?"s":""));}
+    if(n<1000){const h=Math.floor(n/100),r=n%100;return (h>1?u[h]+" ":"")+"cent"+(h>1&&!r?"s":"")+(r?" "+c(r):"");}
+    const m=Math.floor(n/1000),r=n%1000;return (m>1?c(m)+" ":"")+"mille"+(r?" "+c(r):"");}
+  return c(Math.round(n));
+}
+function hEq(h){if(h<=35)return 151.67;let r=151.67;
+  [[36,39,.10],[40,43,.20],[44,999,.50]].forEach(function(t){r+=Math.max(0,Math.min(h,t[1])-t[0]+1)*4.3333*(1+t[2]);});return r;}
+const mensu=h=>Math.round(h*52/12);
+const cur=s=>s&&s.h.length?s.h[s.h.length-1]:null;
+const pdef=(s,pid)=>s?(POSTES[SITES[s.site].regime].find(p=>p.id===pid)||null):null;
+function anc(s){const b=s.out?new Date(s.out+"T00:00:00"):TODAY,a=new Date(s.ent+"T00:00:00");
+  let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()<a.getDate())m--;if(m<0)m=0;
+  const y=Math.floor(m/12),mm=m%12;return y?y+" an"+(y>1?"s":"")+(mm?" "+mm+" m":""):mm+" mois";}
+function prev(s,ds){const j=jours(s.ent,ds);
+  if(j<8)return{t:"24 heures",r:"moins de 8 jours de présence"};const m=j/30.44;
+  if(m>=3)return{t:"1 mois",r:"trois mois de présence ou plus"};
+  if(m>=1)return{t:"2 semaines",r:"un mois de présence ou plus"};
+  return{t:"48 heures",r:"plus de 8 jours de présence"};}
+function chip(s){
+  if(s.out)return '<span class="chip out">Sorti'+(s.g==="f"?"e":"")+'</span>';
+  if(s.ty==="stg")return '<span class="chip stage">Stage'+(s.fin?" → "+dc(s.fin):"")+'</span>';
+  if(s.ty==="app")return '<span class="chip cdd">Apprentissage</span>';
+  const c=cur(s),prem=s.h[0];if(!c)return '<span class="chip out">Sans contrat</span>';
+  const fe=prem&&prem.es?addMois(s.ent,prem.es):null;
+  if(fe&&iso(TODAY)<fe)return '<span class="chip essai">Essai → '+dc(fe)+'</span>';
+  if(prem.nat==="cdi")return '<span class="chip cdi">CDI</span>';
+  if(prem.nat==="saisonnier")return '<span class="chip sais">Saisonnier</span>';
+  return '<span class="chip cdd">CDD'+(c.fin?" → "+dc(c.fin):"")+'</span>';}
+const actifs=()=>SAL.filter(s=>!s.out);
+function situAt(s,ymd){let r=null;s.h.forEach(e=>{if(e.d<=ymd)r=e;});return r;}
+function itMois(ym){
+  const deb=ymDeb(ym),fin=ymFin(ym);let t=0;
+  INTERIM.forEach(f=>{
+    const total=jours(f.deb,f.fin)+1;
+    const a=f.deb>deb?f.deb:deb, b=f.fin<fin?f.fin:fin;
+    if(a>b)return;
+    t+=f.ht*((jours(a,b)+1)/total);});
+  return t;}
+function itNb(ym){
+  const deb=ymDeb(ym),fin=ymFin(ym);let n=0;
+  INTERIM.forEach(f=>{if(!(f.fin<deb||f.deb>fin))n+=f.nb;});
+  return n;}
+function masse(ym){
+  const fin=ymFin(ym),deb=ymDeb(ym);let sal=0,stg=0;
+  SAL.forEach(s=>{
+    if(s.ent>fin)return;
+    if(s.out&&s.out<deb)return;
+    if(s.ty==="stg"&&s.fin&&s.fin<deb)return;
+    const e=situAt(s,fin);if(!e)return;
+    const v=e.s||(e.taux?e.taux*151.67:0);
+    if(s.ty==="stg")stg+=v;else sal+=v;});
+  const it=itMois(ym);
+  return{sal:sal,stg:stg,it:it,tot:sal+stg+it};}
+function effectif(ym){const fin=ymFin(ym),deb=ymDeb(ym);
+  return SAL.filter(s=>s.ent<=fin&&!(s.out&&s.out<deb)&&!(s.ty==="stg"&&s.fin&&s.fin<deb)).length;}
+function alertes(){
+  const A=[],sansNa=actifs().filter(s=>!s.na).length;
+  if(sansNa)A.push({n:"w",s:actifs()[0].id,t:"Fiches incomplètes",
+    d:sansNa+" personnes sans date de naissance — l'information ne figure pas sur les bulletins de paie et bloque l'édition des contrats",a:"Compléter",glob:1});
+  actifs().forEach(s=>{
+    const c=cur(s),p=c?pdef(s,c.p):null;
+    if(s.ty==="stg"){
+      if(s.fin){const j=jours(iso(TODAY),s.fin);
+        if(j>=0&&j<=30)A.push({n:"w",s:s.id,t:"Fin de stage",d:"Convention arrivant à terme le "+dc(s.fin)+", dans "+j+" jours",a:"Traiter"});}
+      if(!JOURNAL.some(x=>x.sal===s.id&&x.src==="imp"))
+        A.push({n:"s",s:s.id,t:"Convention de stage absente",d:"Aucun document rattaché à la fiche — la convention signée doit être importée",a:"Importer"});
+      return;}
+    if(!c||(!c.s&&!c.taux)||!c.hh)A.push({n:"s",s:s.id,t:"Données de contrat incomplètes",d:(p?esc(p.l):"poste inconnu")+" — heures ou rémunération manquantes",a:"Compléter"});
+    if(p&&p.s===null&&p.taux===undefined&&s.ty!=="app")A.push({n:"s",s:s.id,t:"Poste absent du référentiel",d:"« "+esc(p.l)+" » n'a pas de rémunération de référence",a:"Ouvrir"});
+    if(c&&c.hh>35&&c.s&&SITES[s.site].regime==="hcr"){const eq=hEq(c.hh),tx=c.s/eq;
+      if(tx<PARAM.smic)A.push({n:"s",s:s.id,t:"Rémunération sous le SMIC",d:eur2(c.s)+" pour "+c.hh+" h implique "+tx.toFixed(2).replace(".",",")+" €/h avec le barème étagé — minimum "+eur2(eq*PARAM.smic),a:"Régulariser"});}
+    if(c&&c.s&&c.hh&&SITES[s.site].regime==="potager"){const tx=c.s/(c.hh*52/12);
+      if(tx<PARAM.smic)A.push({n:"s",s:s.id,t:"Rémunération sous le SMIC",d:eur2(c.s)+" pour "+c.hh+" h/semaine implique "+tx.toFixed(2).replace(".",",")+" €/h",a:"Régulariser"});}
+    if(c&&c.fin){const j=jours(iso(TODAY),c.fin);
+      if(j>=0&&j<=45)A.push({n:"w",s:s.id,t:"Fin de contrat à terme",d:NATURES[c.nat]+" arrivant à échéance le "+dc(c.fin)+", dans "+j+" jours",a:"Traiter"});
+      else if(j<0)A.push({n:"s",s:s.id,t:"Contrat échu non clôturé",d:"Le terme était le "+dc(c.fin)+", il y a "+(-j)+" jours",a:"Clôturer"});}
+    if(s.sj==="hors"&&s.tf){const j=jours(iso(TODAY),s.tf);
+      if(j<=120)A.push({n:j<=60?"s":"w",s:s.id,t:"Titre de séjour à renouveler",d:"Expire le "+dc(s.tf)+", dans "+j+" jours",a:"Relancer"});}
+    if(c&&c.hh>=44)A.push({n:"i",s:s.id,t:"Durée hebdomadaire élevée",d:c.hh+" heures contractuelles — vérifier la moyenne sur douze semaines",a:"Vérifier"});
+    if(s.arret){const j=jours(s.arret.d,iso(TODAY));
+      if(j>=90)A.push({n:"s",s:s.id,t:"Arrêt de longue durée",d:esc(s.arret.motif)+" depuis le "+dc(s.arret.d)+", soit "+Math.floor(j/30)+" mois. Visite de reprise obligatoire après 60 jours, et le poste reste dans l'effectif et la masse salariale",a:"Traiter"});
+      else if(j>=30)A.push({n:"w",s:s.id,t:"Arrêt de plus de 30 jours",d:esc(s.arret.motif)+" depuis le "+dc(s.arret.d)+", soit "+j+" jours. Prévoir la visite médicale de reprise",a:"Suivre"});
+      else A.push({n:"i",s:s.id,t:"Absence en cours",d:esc(s.arret.motif)+" depuis le "+dc(s.arret.d),a:"Voir"});}
+  });
+  // écarts de rémunération à classification identique
+  const grp={};
+  actifs().forEach(s=>{const c=cur(s);if(!c||!c.s||!c.hh||s.ty!=="sal")return;
+    const p=pdef(s,c.p);if(!p||!p.n)return;
+    const k=s.site+"|"+p.n+"|"+p.e+"|"+c.hh;
+    (grp[k]=grp[k]||[]).push({s:s,tx:c.s/(SITES[s.site].regime==="hcr"?hEq(c.hh):c.hh*52/12)});});
+  Object.keys(grp).forEach(k=>{const l=grp[k];if(l.length<2)return;
+    const mn=Math.min.apply(null,l.map(x=>x.tx)),mx=Math.max.apply(null,l.map(x=>x.tx));
+    if(mx/mn>1.15){const a=k.split("|");
+      l.filter(x=>x.tx===mn).forEach(x=>A.push({n:"i",s:x.s.id,t:"Écart de rémunération à classification identique",
+        d:"Niveau "+a[1]+" échelon "+a[2]+", "+a[3]+" h : de "+mn.toFixed(2).replace(".",",")+" à "+mx.toFixed(2).replace(".",",")+" €/h selon les personnes",a:"Examiner"}));}});
+  const o={s:0,w:1,i:2};return A.sort((a,b)=>o[a.n]-o[b.n]);}
+
+/* ---------- registre de conformité ---------- */
+let ANO_ETAT={};
+function anomalies(){
+  const L=[],add=(id,cat,g,t,c,q,pers)=>L.push({id:id,cat:cat,g:g,t:t,c:c,q:q,pers:pers||[],
+    etat:ANO_ETAT[id]||"ouvert"});
+  const nom=s=>s.pr+" "+s.no;
+
+  /* --- rémunération, calculé sur les données --- */
+  const sous=[],pile=[];
+  actifs().forEach(s=>{const c=cur(s);if(!c||!c.s||!c.hh||s.ty==="stg")return;
+    const eq=SITES[s.site].regime==="hcr"?hEq(c.hh):c.hh*52/12,tx=c.s/eq;
+    if(tx<PARAM.smic)sous.push(nom(s)+" ("+tx.toFixed(2).replace(".",",")+" €/h)");
+    else if(tx-PARAM.smic<0.02)pile.push(nom(s));});
+  if(sous.length)add("remu_smic","Rémunération","s","Rémunération inférieure au SMIC",
+    sous.length+" personne(s) sous "+eur2(PARAM.smic)+" de l'heure : "+sous.join(", ")+".",
+    "Régularisation rétroactive à prévoir ? À partir de quelle date ?",sous);
+  if(pile.length)add("remu_pile","Rémunération","w","Rémunération exactement au SMIC",
+    pile.length+" personne(s) à "+eur2(PARAM.smic)+" pile : "+pile.join(", ")+". Aucune marge : elles passeront sous le minimum à la prochaine revalorisation.",
+    "Prévoir une revalorisation anticipée, ou accepter de régulariser chaque année ?",pile);
+
+  /* --- écarts à classification identique --- */
+  const grp={};
+  actifs().forEach(s=>{const c=cur(s);if(!c||!c.s||!c.hh||s.ty!=="sal")return;
+    const p=pdef(s,c.p);if(!p||!p.n)return;
+    const k=s.site+"|"+p.n+"|"+p.e+"|"+c.hh;
+    (grp[k]=grp[k]||[]).push({s:s,tx:c.s/(SITES[s.site].regime==="hcr"?hEq(c.hh):c.hh*52/12)});});
+  Object.keys(grp).forEach(k=>{const l=grp[k];if(l.length<2)return;
+    const mn=Math.min.apply(null,l.map(x=>x.tx)),mx=Math.max.apply(null,l.map(x=>x.tx));
+    if(mx/mn<=1.15)return;
+    const a=k.split("|");
+    add("ecart_"+k.replace(/[^a-z0-9]/gi,"_"),"Classification","w",
+      "Écart de rémunération à classification identique",
+      SITES[a[0]].court+", niveau "+a[1]+" échelon "+a[2]+", "+a[3]+" h : de "+mn.toFixed(2).replace(".",",")+" à "+mx.toFixed(2).replace(".",",")+" €/h, soit "+Math.round((mx/mn-1)*100)+" % d'écart. "
+      +l.sort((x,y)=>x.tx-y.tx).map(x=>nom(x.s)+" "+x.tx.toFixed(2).replace(".",",")+" €/h").join(" · ")+".",
+      "Écart justifié par l'ancienneté, l'expérience ou les responsabilités ? Sinon, risque au regard du principe « à travail égal, salaire égal ».",
+      l.map(x=>nom(x.s)));});
+
+  /* --- données manquantes --- */
+  const sansNa=actifs().filter(s=>!s.na);
+  if(sansNa.length)add("data_na","Données","s","Dates de naissance absentes",
+    sansNa.length+" fiches sur "+actifs().length+" n'ont pas de date de naissance. L'information ne figure pas sur les bulletins de paie. Aucun contrat ni avenant ne peut être édité sans elle.",
+    "Extraction possible depuis Lucca, la DSN ou le registre unique du personnel ?",[]);
+  add("data_nature","Données","w","Nature des contrats inconnue",
+    "Les bulletins ne distinguent pas CDI, CDD et contrat saisonnier. Toutes les situations ont été chargées en CDI par défaut.",
+    "Quelle est la liste des personnes en CDD ou en contrat saisonnier, avec la date de fin ?",[]);
+  add("data_sejour","Données","w","Statut au regard du séjour non renseigné",
+    "Aucune information sur la nationalité ni sur les titres de séjour. L'article correspondant du contrat ne peut donc pas être conditionné, et les échéances de titres ne peuvent pas être suivies.",
+    "Qui relève d'un pays tiers, et quelles sont les dates d'expiration des titres ?",[]);
+
+  /* --- identité de l'employeur --- */
+  add("juri_sarl","Identité employeur","w","Mention « SARL » sur des contrats émis après la transformation",
+    "La société est passée de SARL en SAS à l'automne 2025. Les documents reçus de partenaires portant encore l'ancienne mention sont normaux le temps de la mise à jour. En revanche, une dizaine de contrats de travail signés en 2026 — donc émis par l'entreprise — désignent encore « SARL RPG », et trois avenants écrivent « La SAS RPG représentée par Alain Passard, agissant en qualité de Gérant », alors qu'une SAS n'a pas de gérant.",
+    "Faut-il régulariser par avenant les contrats signés après la transformation, ou la mention erronée est-elle sans effet sur leur validité ?",[]);
+  add("juri_msa","Identité employeur","w","Numéro URSSAF/MSA non renseigné sur les potagers",
+    "Les bulletins du Gros Chesnay et de Bois Giroult portent « Urssaf/Msa : NC ». Celui d'Arpège porte le numéro 117000001500206649.",
+    "Les deux établissements agricoles sont-ils correctement immatriculés auprès de la MSA ?",[]);
+
+  /* --- classification --- */
+  add("class_bignon","Classification","s","Écart de taux à palier et coefficient identiques",
+    "Palier 6, coefficient 52 : 18,74 €/h à Bois Giroult contre 13,84 €/h au Gros Chesnay, soit 35 % d'écart pour une classification identique.",
+    "Le palier de Bois Giroult est-il correct, ou le taux relève-t-il d'une situation particulière à documenter ?",["Régis BIGNON","Adrien ROUILLARD","Marie DESILES"]);
+  add("class_cadre","Classification","w","Agent de production classé cadre",
+    "Un agent de production du Gros Chesnay est classé cadre, palier 10, coefficient 197 — le même que le maraîcher en chef et la responsable du potager.",
+    "Classification correcte, ou reliquat d'une fonction antérieure ?",["Mickael TOUBLANT"]);
+  add("class_cpc","Classification","w","Même intitulé, statuts différents",
+    "« Chef de partie confirmé » est classé agent de maîtrise niveau IV échelon 2 pour l'un, employé niveau III échelon 2 pour l'autre.",
+    "Lequel des deux classements fait référence ?",["Louis LEGRET PASSARD","Paulina BARTECKA"]);
+  add("class_grille","Classification","w","Absence de grille interne",
+    "À niveau et échelon identiques, les taux varient du simple au double : deux plongeurs I/2 à 12,31 et 14,81 €/h, deux chefs de rang III à 14,88 et 19,62 €/h, deux maîtres d'hôtel IV/2 à 17,75 et 23,43 €/h. Le couple niveau/échelon ne détermine donc pas la rémunération.",
+    "Souhaitez-vous établir une grille interne par poste, avec une fourchette et une valeur de référence ?",[]);
+
+  /* --- modèles de documents --- */
+  add("doc_majo","Documents","s","Majorations d'heures supplémentaires à taux unique",
+    "Un seul contrat applique le barème étagé 10 %, 20 % puis 50 %. Tous les autres appliquent 10 % de la 36e à la 43e heure. Les bulletins de paie, eux, appliquent bien le barème étagé.",
+    "Les contrats doivent être alignés sur la paie. Faut-il régulariser les contrats en cours par avenant ?",[]);
+  add("doc_perso","Documents","s","Données personnelles figées dans les modèles",
+    "Les modèles de CDD contiennent encore un numéro de titre de séjour, un numéro de sécurité sociale, une date de naissance et le nom d'un salarié réel. Le modèle de mise en demeure contient le nom et l'adresse d'un ancien salarié.",
+    "Purge des modèles et politique de conservation des données à définir.",[]);
+  add("doc_comment","Documents","w","Commentaire interne dans le corps d'un contrat",
+    "Les deux modèles de CDD de remplacement contiennent la mention « laisser 30j même si c'est plus » en pleine phrase.",
+    "À supprimer. La règle des 30 jours ne concerne que les CDD à terme imprécis — confirmez-vous ?",[]);
+  add("doc_precarite","Documents","w","Indemnité de précarité absente du CDD agricole",
+    "Le modèle de CDD du Gros Chesnay intitule son article « Congés payés et indemnités de fin de contrat » mais ne traite que des congés payés. Les bulletins de sortie, eux, versent bien une indemnité de précarité.",
+    "Article à ajouter au modèle. Confirmez-vous que la précarité est due sur tous les CDD agricoles ?",[]);
+  add("doc_essai","Documents","s","Période d'essai excessive sur un CDD",
+    "Un CDD d'un mois signé en août 2026 prévoit une période d'essai de 15 jours, alors que le plafond tourne autour de 4 jours pour cette durée.",
+    "Clause à corriger. Des ruptures ont-elles été prononcées sur ce fondement ?",[]);
+  add("doc_chiffres","Documents","s","Divergence entre chiffres et lettres",
+    "Un CDD de décembre 2025 indique « 1 850 euros (mille neuf cent euros brut) ». Un contrôle de cohérence sera intégré au générateur.",
+    "Quel montant a effectivement été versé ?",[]);
+  add("doc_sejour","Documents","w","Clause de titre de séjour appliquée à des ressortissants européens",
+    "L'article figure dans tous les CDI, y compris pour des salariés italiens, grecs, néerlandais et allemands qui n'ont besoin ni de titre ni d'autorisation de travail.",
+    "Confirmez-vous la suppression de la clause pour les ressortissants UE, EEE et Suisse ?",[]);
+  return L;
+}
+const POLES={admin:"Administration",salle:"Salle",cuisine:"Cuisine",net:"Nettoyage et plonge",potager:"Potager"};
+const SPOLES={reception:"Réception",service:"Service",sommellerie:"Sommellerie"};
+const POLE_ORD=["salle","cuisine","net","admin","potager"];
+const SPOLE_ORD={salle:["reception","service","sommellerie"]};
+function poleDe(s){
+  if(s.pole)return s.pole;
+  const c=cur(s),p=c?pdef(s,c.p):null;
+  return p&&p.pole?p.pole:"cuisine";}
+function spoleDe(s){
+  if(s.spole)return s.spole;
+  const c=cur(s),p=c?pdef(s,c.p):null;
+  return p&&p.spole?p.spole:null;}
+function natDe(s){
+  if(s.ty==="stg")return "stage";
+  if(s.ty==="app")return "apprentissage";
+  const p=s.h[0];return p?p.nat:"cdi";}
+const NAT_LIB={cdi:"CDI",cdd_rempl:"CDD",cdd_surcroit:"CDD",saisonnier:"Saisonnier",apprentissage:"Apprentissage",stage:"Stage"};
+/* évolution : même pôle et, quand il existe, même sous-pôle ; rang au moins équivalent */
+function postesEvolution(s,tout){
+  const list=POSTES[SITES[s.site].regime].slice().sort((a,b)=>a.rk-b.rk);
+  if(tout)return list;
+  const c=cur(s),cp=c?pdef(s,c.p):null;
+  if(!cp)return list;
+  const po=poleDe(s),sp=spoleDe(s);
+  return list.filter(p=>{
+    const ppo=p.pole||po;
+    if(ppo!==po)return false;
+    if(sp&&p.spole&&p.spole!==sp)return false;
+    return p.rk<=cp.rk;});}
+const ANO_CAT=["Rémunération","Classification","Données","Identité employeur","Documents"];
+const LH='<div class="lh"><b>ARPÈGE</b><i>« Maison de cuisine »</i>84, rue de Varenne · 75007 Paris<br>Siret : 332 963 891 00012</div>';
+const FT='<div class="ft">Restaurant ARPEGE<br>84, rue de Varenne · 75007 PARIS<br>Tel : + 33 1 47 05 09 06 · bureau@alain-passard.com<br>SAS RPG · RCS Paris B 332 963 891</div>';
+const P={doc:null,nat:null,poste:null,hh:"",sal:"",mode:"grille",motif:"",eff:"",es:"2",renouv:"",sortie:"",abs:"",
+  terme:"precis",fin:"",rempl:"",motifAbs:"congés payés",montant:"",
+  nv:{ty:"sal",pr:"",no:"",g:"m",na:"",ad:"",sj:"fr",site:"arpege",ent:"",fin:"",ecole:"",tuteur:"",grat:""},
+  im:{cat:"Convention de stage",nom:"",d:""},
+  it:{ym:"2026-08",ag:"",poste:"",site:"arpege",j:"",cout:""},
+  rf:{id:null,reg:"hcr",l:"",n:"",e:"",c:"",h:"",s:"",statut:"",rk:""}};
+let PV={mode:null,sid:null,step:0,gen:false};
+
+function docContrat(){
+  const s=SAL.find(x=>x.id===PV.sid),st=SITES[s.site],fem=s.g==="f",E=fem?"e":"";
+  const sl=fem?"la salariée":"le salarié",Sa=sl[0].toUpperCase()+sl.slice(1);
+  const p=pdef(s,P.poste),h=P.hh?parseFloat(P.hh):null,sv=P.sal?parseFloat(P.sal):null,hm=h?mensu(h):null;
+  const T={cdi:"Contrat de travail à durée indéterminée",cdd_rempl:"Contrat de travail à durée déterminée à temps complet pour remplacement d'un salarié absent",
+    cdd_surcroit:"Contrat de travail à durée déterminée pour surcroît temporaire d'activité",saisonnier:"Contrat de travail saisonnier",avenant:"Avenant au contrat de travail"};
+  let a=0;const A=t=>{a++;return "<h4>"+(a===1?"Article premier":"Article "+a)+" — "+t+"</h4>";};
+  let o=LH+"<h3>"+T[P.nat]+"</h3><p>Entre les soussignés :</p>"
+  +"<p>La "+M("SAS RPG")+" — Restauration Parisienne Gastronomique, ayant pour dénomination commerciale ARPEGE, société par actions simplifiée au capital de "+M("2 250 000 €")+", immatriculée au RCS de Paris sous le numéro "+M("332 963 891")+", dont le siège social est situé 84 rue de Varenne 75007 Paris, représentée par "+M("Madame Stéphanie Pelaprat")+", "+M("Directrice générale")+", dûment habilitée aux fins des présentes,</p>"
+  +'<p class="rt"><i>D\'une part,</i></p><p>Et '+M(s.pr+" "+s.no)+", né"+E+" le "+M(dfr(s.na))+", demeurant "+M(s.ad)+", ci-après dénommé"+E+" « "+sl+" »,</p>"
+  +'<p class="rt"><i>D\'autre part,</i></p><p>Il a été convenu et arrêté ce qui suit :</p>';
+  o+=A("Engagement");
+  if(P.nat==="cdi")o+="<p>"+Sa+" est engagé"+E+" pour une durée indéterminée à compter du "+f(dfr(P.eff),"date d'effet")+", sous réserve des résultats de la visite médicale d'embauche. Le présent contrat ne deviendra définitif qu'à l'issue d'une période d'essai de "+M(P.es+" mois")+(P.eff&&P.es?", soit jusqu'au "+C(dfr(addMois(P.eff,parseInt(P.es,10)))):"")+".</p>";
+  else if(P.nat==="cdd_rempl"){o+="<p>"+Sa+" est engagé"+E+" à compter du "+f(dfr(P.eff),"date d'effet")+" afin d'assurer le remplacement provisoire de "+f(P.rempl.trim(),"salarié remplacé")+", absent pour "+M(P.motifAbs)+".</p>";
+    o+=P.terme==="imprecis"?"<p>Le présent contrat est conclu pour une durée déterminée minimale de "+C(PARAM.cddMin+" jours")+" et prendra fin le lendemain du retour du salarié absent.</p>":"<p>Le présent contrat prendra fin le "+f(dfr(P.fin),"date de fin")+".</p>";
+    o+="<p>Il est assorti d'une période d'essai de "+M(P.es+" mois")+".</p>";}
+  else if(P.nat==="saisonnier")o+="<p>"+Sa+" est engagé"+E+" en vue d'assurer un emploi à caractère saisonnier, à compter du "+f(dfr(P.eff),"date d'effet")+" et jusqu'au "+f(dfr(P.fin),"date de fin")+".</p>";
+  else if(P.nat==="cdd_surcroit")o+="<p>"+Sa+" est engagé"+E+" dans le cadre d'un accroissement temporaire d'activité, du "+f(dfr(P.eff),"date d'effet")+" au "+f(dfr(P.fin),"date de fin")+".</p>";
+  else{const c0=cur(s),p0=c0?pdef(s,c0.p):null;
+    o+="<p>Le contrat de travail conclu le "+C(dfr(s.ent))+" est modifié comme suit à compter du "+f(dfr(P.eff),"date d'effet")+". Seuls les articles relatifs aux fonctions et à la rémunération sont modifiés ; toutes les autres clauses demeurent inchangées.</p>"
+    +"<p>Situation antérieure : "+(p0?C(p0.l):X("—"))+", "+(c0&&c0.s?C(eur2(c0.s)):X("—"))+" pour "+(c0?C(c0.hh+" heures"):X("—"))+" hebdomadaires.</p>";}
+  o+="<p>La déclaration préalable à l'embauche a été transmise à "+C(st.org)+". Le présent contrat est soumis aux dispositions du Code du travail ainsi qu'à la "+C(st.conv)+".</p>";
+  o+=A("Fonctions et classification");
+  o+="<p>"+Sa+" est engagé"+E+" en qualité de "+(p?M(p.l):X("poste"));
+  if(p&&p.statut)o+=", statut "+C(p.statut);
+  o+=", classé"+E+" au niveau "+(p&&p.n?C(p.n):X("niveau"))+", échelon "+(p&&p.e?C(p.e):X("échelon"));
+  if(p&&p.c)o+=", coefficient hiérarchique "+C(p.c);
+  o+=".</p>";
+  const ms=p?MISSIONS[p.id]:null;
+  o+=ms?"<p>Dans le cadre de sa mission, "+sl+" devra assumer les fonctions suivantes :</p><ul>"+ms.map(m=>"<li>"+C(m)+"</li>").join("")+"</ul>":"<p>"+Sa+" assumera les fonctions correspondant à la fiche de poste présentée. Cette liste n'est ni limitative, ni immuable.</p>";
+  o+=A("Lieu de travail")+"<p>"+Sa+" exercera ses fonctions à "+C(st.nom)+", "+C(st.ville)+". En fonction des nécessités de service, "+sl+" pourra être amené"+E+" à travailler dans tout autre établissement de la société.</p>";
+  o+=A("Durée du travail");
+  if(p&&p.annualise)o+="<p>Le système d'annualisation des heures est adopté sur le site. La durée effective du travail est prévue à hauteur de "+C("1 607 heures annuelles")+".</p>";
+  else if(st.regime==="hcr")o+="<p>La durée hebdomadaire de travail est fixée à "+(h?M(h+" heures"):X("heures"))+", soit une durée mensualisée de "+(hm?C(hm+" heures"):X("—"))+".</p>";
+  else o+="<p>"+Sa+" travaillera "+(h?M(h+" heures"):X("heures"))+" par semaine.</p>";
+  o+=A("Rémunération");
+  if(p&&p.taux)o+="<p>"+Sa+" percevra une rémunération horaire brute de "+M(eur2(p.taux))+", sur la base de 151,67 heures par mois.</p>";
+  else if(sv){o+="<p>"+Sa+" percevra une rémunération mensuelle brute de "+M(eur2(sv))+" ("+C(lettres(sv)+" euros")+")";
+    if(st.regime==="hcr"&&h>35){o+=" pour une durée hebdomadaire de "+M(h+" heures")+", soit "+C(hm+" heures")+" mensuelles, incluant les heures effectuées "+C("de la 36e à la 39e heure majorées de 10 %");
+      if(h>=40)o+=", "+C("de la 40e à la 43e heure majorées de 20 %");
+      if(h>=44)o+=" et "+C("au-delà de la 43e heure majorées de 50 %");
+      o+=". À cette rémunération s'ajoutent les indemnités de repas.";}else o+=".";
+    o+="</p>";}
+  else o+="<p>"+X("montant non défini")+"</p>";
+  if(P.nat==="cdd_rempl"||P.nat==="cdd_surcroit")o+="<p>Au terme de son contrat, "+sl+" percevra une "+C("indemnité de précarité d'emploi de 10 %")+" dans les conditions fixées par le Code du travail.</p>";
+  if(P.nat!=="avenant"){
+    o+=A("Congés payés")+"<p>"+Sa+" bénéficiera des congés payés prévus par la convention collective, soit "+C(PARAM.cp+" jours ouvrés")+".</p>";
+    if(s.sj==="hors"){o+=A("Validité du titre de séjour et du permis de travail");
+      o+="<p>Le présent contrat est conclu sous réserve que "+sl+" dispose, tout au long de son emploi, d'un titre de séjour et d'un permis de travail en cours de validité. "+Sa+" déclare être titulaire du titre n° "+f(s.ts,"n° de titre")+", expirant le "+f(dfr(s.tf),"date d'expiration")+".</p>";}
+    o+=A("Droit à l'image")+"<p>"+Sa+" autorise la diffusion de contenus sur les supports web et réseaux sociaux dans lesquels "+sl+" peut apparaître dans le cadre de son activité professionnelle, à des fins non commerciales. Cette autorisation est révocable à tout moment par écrit.</p>";}
+  o+='<p style="margin-top:16px">Fait à Paris, en deux exemplaires dont un remis à chacune des parties, le '+C(TODAY.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))+".</p>"
+  +'<div class="sig"><span>L\'employeur<br>Stéphanie Pelaprat</span><span>'+Sa+'<br><i>« Lu et approuvé »</i></span></div>'+FT;
+  return o;
+}
+function docAutre(){
+  const s=SAL.find(x=>x.id===PV.sid),c=cur(s),p=c?pdef(s,c.p):null,fem=s.g==="f",civ=fem?"Madame":"Monsieur";
+  const auj=TODAY.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+  if(P.doc==="attestation")return LH+"<h3>Attestation</h3>"
+    +"<p>Je soussigné, "+M("Stéphanie Pelaprat")+", "+M("Directrice générale")+" de la SAS Restauration Parisienne Gastronomique, Restaurant Arpège***, situé 84 rue de Varenne — 75007 Paris certifie que "+(fem?"la salariée suivante est bien employée":"le salarié suivant est bien employé")+" dans notre établissement :</p>"
+    +"<p>Nom Prénom : "+M(s.pr+" "+s.no)+"<br>Résidant : "+M(s.ad)+"<br>Date de naissance : "+M(dfr(s.na))+"<br>"
+    +"Type de contrat : "+(c?C(NATURES[s.h[0].nat]||"CDI"):X("—"))+"<br>Date de début : "+M(dfr(s.ent))+"<br>"
+    +"Qualité : "+(p?C(p.l):X("poste"))+"<br>Rémunération brute : "+(c&&c.s?C(eur2(c.s)):(c&&c.taux?C(eur2(c.taux)+" / heure"):X("—")))+"</p>"
+    +"<p>"+(fem?"Elle":"Il")+" ne fait pas l'objet d'un préavis à ce jour.</p>"
+    +"<p>Fait à Paris, le "+C(auj)+"</p><p>Pour valoir ce que de droit</p>"
+    +'<div class="sig"><span></span><span><b>Stephanie Pelaprat</b><br>Directrice générale</span></div>';
+  if(P.doc==="rupture_essai"){const pv=P.sortie?prev(s,P.sortie):null;
+    return '<p class="rt"><b>'+M(s.pr.toUpperCase()+" "+s.no.toUpperCase())+"</b><br>Paris, le "+C(auj)+"</p>"
+    +"<p>Par lettre remise en mains propres contre récépissé</p><p><b>Objet : Notification rupture de période d'essai</b></p><p>"+civ+",</p>"
+    +"<p>Votre contrat de travail, ayant pris effet à compter du "+M(dfr(s.ent))+", prévoit une période d'essai de "+M(lettres(parseInt(P.es||2,10)))+" mois"+(P.renouv?", "+M("renouvelée le "+dfr(P.renouv)):"")+".</p>"
+    +"<p>Nous vous informons, par la présente, que nous mettons fin à votre contrat de travail dans le cadre de cette période d'essai"+(P.renouv?" renouvelée":"")+".</p>"
+    +"<p>En conséquence, vous cesserez de faire partie de nos effectifs à la date du "+f(dfr(P.sortie),"date de sortie")+" au soir, cette date prenant en compte le délai de prévenance conformément à la législation en vigueur.</p>"
+    +"<p>Pour information, le délai de prévenance est le suivant, sous réserve de dispositions conventionnelles ou contractuelles plus favorables au salarié :</p>"
+    +(pv?"<ul><li>"+C(pv.t)+'</li></ul><p style="font-size:11px;color:#8A6410"><i>Option retenue automatiquement : '+pv.r+". Les trois autres options du modèle sont supprimées.</i></p>":"<p>"+X("délai non calculable sans la date de sortie")+"</p>")
+    +"<p>Nous tiendrons à la fin du mois votre solde de tout compte.<br>Votre contrat prendra fin automatiquement à l'issue de ce jour.</p>"
+    +'<div class="sig"><span></span><span>Stéphanie Pelaprat<br>Directrice générale</span></div>'+FT;}
+  if(P.doc==="med")return LH+"<p><b>"+M(s.pr+" "+s.no)+"</b><br>"+M(s.ad)+'</p><p class="rt">Paris, le '+C(auj)+"</p>"
+    +"<p><b>Objet : mise en demeure</b><br>Lettre recommandée avec avis de réception</p><p>"+civ+",</p>"
+    +"<p>Vous avez rejoint nos effectifs le "+M(dfr(s.ent))+" en qualité de "+(p?C(p.l):X("poste"))+".</p>"
+    +"<p>Depuis le "+f(dfr(P.abs),"date de début d'absence")+", vous ne vous présentez plus à votre poste de travail et ne nous avez adressé aucun justificatif de votre absence.</p>"
+    +"<p>Conformément à l'article R.1237-13 du Code du travail, nous vous mettons en demeure de justifier votre absence et de reprendre votre poste dans un délai de "+C("15 jours")+" à compter de la présentation de ce courrier. À défaut, vous serez présumé"+(fem?"e":"")+" avoir démissionné.</p>"
+    +'<div class="sig"><span></span><span>Stéphanie Pelaprat<br>Directrice générale</span></div>'+FT;
+  if(P.doc==="pret"){const m=P.montant?parseFloat(P.montant):null,me=m?m*(1+PARAM.pretTaux/100)/PARAM.pretDuree:null;
+    return "<h3>Contrat de prêt</h3>"
+    +"<p>"+M(s.pr+" "+s.no)+", demeurant "+M(s.ad)+", a sollicité de la "+M("SAS RPG")+", son employeur, un prêt exceptionnel de "+(m?M(eur2(m)):X("montant"))+(m?" ("+C(lettres(m)+" euros")+")":"")+" qui lui est accordé par le présent contrat, en raison de sa situation particulièrement digne d'intérêt.</p>"
+    +"<p>Ce prêt est prévu pour une durée de "+C(PARAM.pretDuree+" mois")+", remboursable avec un taux d'intérêt annuel de "+C(PARAM.pretTaux+" %")+", chaque mois par virement ou déduit du bulletin de paie.</p>"
+    +(me?"<p>Échéancier : "+C(PARAM.pretDuree+" mensualités de "+eur2(me))+", soit un total remboursé de "+C(eur2(m*(1+PARAM.pretTaux/100)))+".</p>":"")
+    +'<div class="sig"><span>L\'employeur<br>Stéphanie Pelaprat</span><span>L\'emprunteur<br>'+M(s.pr+" "+s.no)+"</span></div>"+FT;}
+  return "";
+}
+function ctrl(){
+  const out=[],s=SAL.find(x=>x.id===PV.sid);if(!s)return[["stop","Aucun salarié."]];
+  const st=SITES[s.site];
+  if(P.doc==="contrat"){
+    const p=pdef(s,P.poste),h=P.hh?parseFloat(P.hh):null,sv=P.sal?parseFloat(P.sal):null;
+    if(!P.poste)out.push(["stop","Poste obligatoire."]);
+    if(!P.eff)out.push(["stop","Date d'effet obligatoire."]);
+    if(p&&p.s===null&&p.taux===undefined)out.push(["stop","Aucune rémunération de référence pour « "+esc(p.l)+" ». À compléter dans le référentiel."]);
+    if(p&&p.n===null)out.push(["stop","Niveau et échelon non définis pour « "+esc(p.l)+" »."]);
+    if(st.regime==="hcr"&&h&&sv){const eq=hEq(h),tx=sv/eq;
+      if(tx<PARAM.smic)out.push(["stop","Taux de base implicite <b>"+tx.toFixed(2).replace(".",",")+" €/h</b>, sous le SMIC. Minimum pour "+h+" h : <b>"+eur2(eq*PARAM.smic)+"</b>."]);
+      else out.push(["ok","Taux de base implicite "+tx.toFixed(2).replace(".",",")+" €/h, au-dessus du SMIC."]);
+      out.push(["warn","Grille conventionnelle HCR non vérifiée : avenant salaires absent du référentiel."]);}
+    const c=cur(s);
+    if(P.nat==="avenant"&&c&&c.s&&sv&&sv<c.s)out.push(["warn","Montant inférieur à la rémunération actuelle ("+eur2(c.s)+"). Une baisse exige l'accord écrit du salarié."]);
+    if(P.nat==="cdi"&&parseInt(P.es||0,10)>2)out.push(["warn","Période d'essai de "+P.es+" mois : au-delà de 2 mois, à réserver aux agents de maîtrise et cadres."]);
+    if(["cdd_rempl","cdd_surcroit","saisonnier"].indexOf(P.nat)>=0){
+      const imp=P.terme==="imprecis"&&P.nat==="cdd_rempl";
+      if(imp)out.push(["ok","Terme imprécis : durée minimale de "+PARAM.cddMin+" jours imprimée automatiquement."]);
+      else if(P.eff&&P.fin){const j=jours(P.eff,P.fin)+1;
+        if(j<=0)out.push(["stop","La date de fin doit être postérieure à la date d'effet."]);
+        else{out.push(["ok","Durée : "+j+" jours. Le plancher de "+PARAM.cddMin+" jours ne concerne que le terme imprécis."]);
+          const mx=Math.min(14,Math.ceil(j/7));
+          if(parseInt(P.es||0,10)*30>mx)out.push(["stop","Période d'essai trop longue : maximum <b>"+mx+" jours</b> pour "+j+" jours de contrat."]);}}
+      else out.push(["stop","Date de fin obligatoire pour un terme précis."]);
+      if(P.nat==="cdd_rempl"&&!P.rempl.trim())out.push(["stop","Nom du salarié remplacé obligatoire."]);}
+    if(s.sj==="ue")out.push(["ok","Ressortissant UE, EEE ou Suisse : l'article titre de séjour est supprimé."]);
+    if(s.sj==="hors"&&s.tf&&P.eff&&s.tf<P.eff)out.push(["stop","Le titre de séjour expire avant la date d'effet."]);
+    if(P.mode==="exception"&&!P.motif.trim())out.push(["stop","Motif obligatoire pour une rémunération hors grille."]);}
+  if(P.doc==="rupture_essai"){
+    if(!P.sortie)out.push(["stop","Date de sortie obligatoire."]);
+    else{const pv=prev(s,P.sortie);out.push(["ok","Délai de prévenance calculé : "+pv.t+" — "+pv.r+"."]);
+      const m=jours(s.ent,P.sortie)/30.44,lim=parseInt(P.es||2,10)*(P.renouv?2:1);
+      if(m>lim)out.push(["stop","La sortie tombe "+m.toFixed(1)+" mois après l'entrée, au-delà de la période d'essai de "+lim+" mois."]);
+      if(P.sortie<s.ent)out.push(["stop","La date de sortie précède la date d'entrée."]);}}
+  if(P.doc==="med"){if(!P.abs)out.push(["stop","Date de début d'absence obligatoire."]);
+    else if(P.abs>iso(TODAY))out.push(["stop","La date de début d'absence est dans le futur."]);}
+  if(P.doc==="pret"){const m=P.montant?parseFloat(P.montant):null,c=cur(s);
+    if(!m)out.push(["stop","Montant obligatoire."]);
+    else if(m>PARAM.pretMax)out.push(["stop","Montant de "+eur2(m)+" au-dessus du plafond de <b>"+eur(PARAM.pretMax)+"</b>."]);
+    else out.push(["ok","Dans le plafond. Échéancier : "+PARAM.pretDuree+" mensualités de "+eur2(m*(1+PARAM.pretTaux/100)/PARAM.pretDuree)+"."]);
+    if(m&&c&&c.s&&m>c.s*3)out.push(["warn","Le montant dépasse trois mois de salaire brut ("+eur2(c.s)+")."]);}
+  if(P.doc==="attestation"){if(s.out)out.push(["warn",esc(s.pr)+" est sorti"+(s.g==="f"?"e":"")+" des effectifs le "+dc(s.out)+". Une attestation certifie un emploi en cours — utilisez un certificat de travail."]);
+    else out.push(["ok","Salarié en poste. Les huit champs viennent de la fiche, aucune saisie."]);}
+  return out;
+}
+let VUE="dash",TAB="profil",SID=null,FQ="",FS="",FC="actifs",YM="2026-08",YM2="",ACAT="",REP="nat";
+function render(){
+  document.querySelectorAll("nav.side button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===VUE&&!SID));
+  const al=alertes(),nb=al.filter(a=>a.n==="s").length;
+  $("nb-al").textContent=nb||"";$("nb-al").style.display=nb?"":"none";
+  const na=anomalies().filter(a=>a.etat==="ouvert").length;
+  $("nb-an").textContent=na||"";$("nb-an").style.display=na?"":"none";
+  $("cta").style.display=(!SID&&["team","dash","interim","ref"].indexOf(VUE)>=0)?"":"none";
+  $("cta").textContent=VUE==="interim"?"Ajouter une mission":VUE==="ref"?"Ajouter un poste":"Ajouter une personne";
+  if(SID)return vPerson();
+  if(VUE==="dash")return vDash(al);
+  if(VUE==="team")return vTeam();
+  if(VUE==="docs")return vDocs();
+  if(VUE==="interim")return vInterim();
+  if(VUE==="ref")return vRef();
+  if(VUE==="confo")return vConfo();
+}
+function delta(a,b){if(!b)return '<span style="color:#8B948F">—</span>';const d=(a-b)/b*100;
+  return '<span class="'+(d>0?"up":"dn")+'">'+(d>0?"▲":"▼")+" "+Math.abs(d).toFixed(1).replace(".",",")+" %</span>";}
+function niceScale(mn,mx){
+  if(mx<=0)return{base:0,top:1000,step:250};
+  if(mn===mx){mn=mn*0.92;mx=mx*1.08;}
+  const pas=[500,1000,2000,2500,5000,10000,20000,25000,50000,100000];
+  for(let k=0;k<pas.length;k++){const st=pas[k];
+    const base=Math.floor(mn/st)*st,top=Math.ceil(mx/st)*st,n=(top-base)/st;
+    if(n>=3&&n<=6)return{base:base,top:top,step:st};}
+  const st=pas[pas.length-1];
+  return{base:Math.floor(mn/st)*st,top:Math.ceil(mx/st)*st,step:st};}
+const kE=v=>Math.round(v/1000)+" k€";
+
+function graphMasse(mois,hi){
+  const data=mois.map(x=>{const v=masse(x);v.ym=x;return v;});
+  const vals=data.map(d=>d.tot);
+  const sc=niceScale(Math.min.apply(null,vals),Math.max.apply(null,vals));
+  const W=860,H=235,PADL=62,PADB=30,PADT=28;
+  const bw=(W-PADL-14)/data.length;
+  const y=v=>{const t=Math.max(0,Math.min(1,(v-sc.base)/(sc.top-sc.base)));return H-PADB-t*(H-PADB-PADT);};
+  const ticks=[];for(let v=sc.base;v<=sc.top+1;v+=sc.step)ticks.push(v);
+  const grid=ticks.map(v=>'<line class="gl" x1="'+PADL+'" x2="'+(W-8)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'"/>'
+    +'<text class="lb" x="'+(PADL-9)+'" y="'+(y(v)+3.5).toFixed(1)+'" text-anchor="end">'+kE(v)+"</text>").join("");
+  const large=data.length<=2;
+  const bars=data.map((d,k)=>{
+    const x=PADL+k*bw+bw*(large?.24:.16),w=bw*(large?.52:.68);
+    const on=hi&&d.ym===hi;
+    const base=H-PADB,ySal=y(d.sal+d.stg),yTot=y(d.tot);
+    const hSal=Math.max(0,base-ySal),hIt=Math.max(0,ySal-yTot);
+    return '<g><rect x="'+x.toFixed(1)+'" y="'+PADT+'" width="'+w.toFixed(1)+'" height="'+(base-PADT).toFixed(1)+'" fill="transparent"><title>'
+      +ymLabel(d.ym)+" — total "+eur(d.tot)+"\nSalaires et gratifications "+eur(d.sal+d.stg)+"\nIntérim "+eur(d.it)+"</title></rect>"
+      +'<rect class="bs '+(on?"on":"")+'" x="'+x.toFixed(1)+'" y="'+ySal.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hSal.toFixed(1)+'" rx="2" pointer-events="none"/>'
+      +(hIt>0.6?'<rect class="bi '+(on?"on":"")+'" x="'+x.toFixed(1)+'" y="'+yTot.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hIt.toFixed(1)+'" rx="2" pointer-events="none"/>':"")
+      +'<text x="'+(x+w/2).toFixed(1)+'" y="'+(yTot-9).toFixed(1)+'" text-anchor="middle" style="font-size:12.5px;font-family:var(--ui);font-weight:600;fill:'+(on?"#16211C":"#5A6560")+'" pointer-events="none">'+kE(d.tot)+"</text>"
+      +'<text class="lb" x="'+(x+w/2).toFixed(1)+'" y="'+(H-9)+'" text-anchor="middle" pointer-events="none"'+(on?' style="fill:#16211C;font-weight:600"':"")+">"+(large?ymLabel(d.ym):ymShort(d.ym))+"</text></g>";}).join("");
+  return '<svg viewBox="0 0 '+W+" "+H+'" width="100%" height="'+H+'" role="img" aria-label="Masse salariale">'
+    +grid+'<line class="gl" x1="'+PADL+'" x2="'+PADL+'" y1="'+PADT+'" y2="'+(H-PADB)+'"/>'+bars+"</svg>";}
+
+const REP_COL=["#3D6B45","#9A4A2E","#2C5578","#5B4A7A","#6B5A2E","#8A6410","#4E6A78","#7A8B80"];
+function repKey(s){
+  if(REP==="nat")return NAT_LIB[natDe(s)]||"Autre";
+  if(REP==="lieu")return SITES[s.site].court;
+  const po=poleDe(s);
+  if(po==="potager")return "Potager — "+SITES[s.site].court;
+  return POLES[po]||"Autre";}
+function repOrdre(){
+  if(REP==="nat")return ["CDI","CDD","Saisonnier","Apprentissage","Stage","Autre"];
+  if(REP==="lieu")return Object.keys(SITES).map(k=>SITES[k].court);
+  return ["Salle","Cuisine","Nettoyage et plonge","Administration",
+    "Potager — "+SITES.gros_chesnay.court,"Potager — "+SITES.bois_giroult.court,"Autre"];}
+function repDonnees(ym){
+  const fin=ymFin(ym),deb=ymDeb(ym);
+  const l=SAL.filter(s=>s.ent<=fin&&!(s.out&&s.out<deb)&&!(s.ty==="stg"&&s.fin&&s.fin<deb));
+  const g={};
+  l.forEach(s=>{const k=repKey(s),e=situAt(s,fin);
+    if(!g[k])g[k]={n:0,m:0,anc:0};
+    g[k].n++;g[k].m+=e?(e.s||0):0;
+    g[k].anc+=(new Date(fin+"T00:00:00")-new Date(s.ent+"T00:00:00"))/86400000/365.25;});
+  Object.keys(g).forEach(k=>{g[k].anc=g[k].anc/g[k].n;});
+  const ancG=l.length?l.reduce((t,s)=>t+((new Date(fin+"T00:00:00")-new Date(s.ent+"T00:00:00"))/86400000/365.25),0)/l.length:0;
+  return{g:g,tot:l.length,anc:ancG};}
+function donut(d,cols,lab){
+  const R2=60,CIRC=2*Math.PI*R2;let off=0;
+  const arcs=repOrdre().filter(k=>d.g[k]).map(k=>{
+    const len=(d.g[k].n/(d.tot||1))*CIRC;
+    const s='<circle cx="86" cy="86" r="'+R2+'" fill="none" stroke="'+cols[k]+'" stroke-width="24"'
+      +' stroke-dasharray="'+len.toFixed(2)+" "+(CIRC-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"'
+      +' transform="rotate(-90 86 86)"><title>'+esc(k)+" — "+d.g[k].n+" personnes · ancienneté moyenne "+d.g[k].anc.toFixed(1).replace(".",",")+" ans</title></circle>";
+    off+=len;return s;}).join("");
+  return '<div style="text-align:center"><svg viewBox="0 0 172 172" width="172" height="172" role="img" aria-label="Répartition de l\'effectif">'
+    +arcs+'<text class="dn-mid" x="86" y="80" text-anchor="middle">'+d.tot+"</text>"
+    +'<text class="dn-sub" x="86" y="96" text-anchor="middle">personnes</text>'
+    +'<text x="86" y="112" text-anchor="middle" style="font-size:11px;fill:#8B948F;font-family:var(--ui)">'+d.anc.toFixed(1).replace(".",",")+" ans en moyenne</text></svg>"
+    +(lab?'<div style="font-size:12px;color:var(--faint)">'+esc(lab)+"</div>":"")+"</div>";}
+function repartition(){
+  const cmp=!!YM2,d=repDonnees(YM),d2=cmp?repDonnees(YM2):null;
+  const cols={};repOrdre().forEach((k,i)=>{cols[k]=REP_COL[i%REP_COL.length];});
+  const keys=repOrdre().filter(k=>d.g[k]||(d2&&d2.g[k]));
+  const leg=keys.map(k=>{
+    const a=d.g[k]||{n:0,m:0,anc:0};
+    if(!cmp)return '<div class="li"><span class="sw" style="background:'+cols[k]+'"></span>'
+      +'<span class="n">'+esc(k)+'</span><span class="c">'+a.n+'</span>'
+      +'<span class="m">'+a.anc.toFixed(1).replace(".",",")+" ans</span>"
+      +'<span class="m">'+(a.m?eur(a.m):"—")+"</span></div>";
+    const b=d2.g[k]||{n:0,m:0,anc:0},dd=a.n-b.n;
+    return '<div class="li"><span class="sw" style="background:'+cols[k]+'"></span>'
+      +'<span class="n">'+esc(k)+'</span>'
+      +'<span class="m" style="min-width:34px">'+b.n+'</span>'
+      +'<span class="c">'+a.n+'</span>'
+      +'<span class="m" style="color:'+(dd===0?"var(--faint)":dd>0?"var(--ok)":"var(--stop)")+'">'+(dd===0?"—":(dd>0?"+ ":"− ")+Math.abs(dd))+"</span></div>";}).join("");
+  const head=cmp?'<div class="li" style="color:var(--faint);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:2px">'
+      +'<span></span><span></span><span style="min-width:34px;text-align:right">'+esc(ymLabel(YM2))+'</span><span style="text-align:right">'+esc(ymLabel(YM))+'</span><span style="text-align:right">Écart</span></div>':"";
+  return '<div class="chart"><div class="hd"><h3>Répartition de l\'effectif</h3>'
+    +'<div class="seg2"><button data-rep="nat" class="'+(REP==="nat"?"on":"")+'">Type de contrat</button>'
+    +'<button data-rep="pole" class="'+(REP==="pole"?"on":"")+'">Pôle</button>'
+    +'<button data-rep="lieu" class="'+(REP==="lieu"?"on":"")+'">Lieu</button></div></div>'
+    +'<div class="rep"'+(cmp?' style="grid-template-columns:376px 1fr"':"")+">"
+    +(cmp?'<div style="display:flex;gap:14px;justify-content:center">'+donut(d2,cols,ymLabel(YM2))+donut(d,cols,ymLabel(YM))+"</div>":donut(d,cols,""))
+    +'<div class="lg2">'+head+leg+"</div></div></div>";}
+
+function vDash(al){
+  $("crumb").textContent="Pilotage";$("title").textContent="Tableau de bord";
+  const A=actifs(),m=masse(YM),cmp=!!YM2,mc=cmp?masse(YM2):null;
+  const terme=A.filter(s=>{const c=cur(s);return (c&&c.fin)||(s.ty==="stg"&&s.fin);}).length;
+  const abs=A.filter(s=>s.arret&&s.arret.d<=ymFin(YM)).length;
+  const A2=cmp?SAL.filter(s=>{const f=ymFin(YM2),dd=ymDeb(YM2);return s.ent<=f&&!(s.out&&s.out<dd)&&!(s.ty==="stg"&&s.fin&&s.fin<dd);}):[];
+  const abs2=cmp?A2.filter(s=>s.arret&&s.arret.d<=ymFin(YM2)).length:0;
+  const opts=[];for(let k=0;k<30;k++)opts.push(ymAdd("2026-08",-k));
+  const sel=(id,v,vide)=>'<select id="'+id+'">'+(vide?'<option value=""'+(v?"":" selected")+">Aucune comparaison</option>":"")
+    +opts.map(x=>'<option value="'+x+'"'+(v===x?" selected":"")+">"+ymLabel(x)+"</option>").join("")+"</select>";
+  let h=(DEMO?'<div class="ck info" style="margin-bottom:16px"><span class="i">NOTE</span><span>Les montants de cette démonstration sont <b>fictifs</b>. Ils sont affichés ici pour illustrer le fonctionnement des indicateurs et des graphiques. Les rémunérations individuelles ne sont volontairement pas montrées dans la partie Équipe.</span></div>':"")
+  +'<div class="filters"><label style="margin:0 6px 0 0;text-transform:none;letter-spacing:0;font-size:13px;color:var(--soft)">Mois analysé</label>'+sel("ym",YM,false)
+  +'<label style="margin:0 6px 0 14px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--soft)">Comparer à</label>'+sel("ym2",YM2,true)+"</div>";
+
+  const kpiC=(lab,a,b,f,sens,sub)=>{
+    if(!cmp)return '<div class="kpi"><div class="k">'+lab+'</div><div class="v">'+f(a)+'</div><div class="s">'+(sub||"")+"</div></div>";
+    const mieux=(sens==="neutre"||Math.abs(a-b)<0.005)?null:(sens==="bas"?a<b:a>b);
+    const col=mieux===null?"inherit":(mieux?"var(--ok)":"var(--stop)");
+    return '<div class="kpi"><div class="k">'+lab+'</div><div class="v" style="color:'+col+'">'+f(a)+'</div>'
+      +'<div class="s">'+ymLabel(YM2)+' : <span style="font-variant-numeric:tabular-nums">'+f(b)+"</span></div></div>";};
+
+  h+='<div class="kpis">'
+  +kpiC("Masse salariale brute",m.tot,cmp?mc.tot:0,eur,"bas",eur(m.tot*12)+" en rythme annuel")
+  +kpiC("dont intérim",m.it,cmp?mc.it:0,eur,"bas",(m.tot?(m.it/m.tot*100).toFixed(1).replace(".",","):0)+" % du total")
+  +kpiC("Absences en cours",abs,abs2,v=>String(v),"bas",abs?"arrêts de longue durée":"aucune")
+  +'<div class="kpi"><div class="k">Contrats à terme</div><div class="v">'+terme+'</div><div class="s">CDD, saisonniers et stages</div></div>'
+  +'<div class="kpi"><div class="k">Points bloquants</div><div class="v" style="color:'+(al.filter(a=>a.n==="s").length?"var(--stop)":"inherit")+'">'+al.filter(a=>a.n==="s").length+'</div><div class="s">'+al.filter(a=>a.n==="w").length+" à surveiller</div></div></div>";
+
+  const mois=cmp?[YM2,YM]:(function(){const l=[];for(let k=5;k>=0;k--)l.push(ymAdd(YM,-k));return l;})();
+  h+='<div class="chart"><div class="hd"><h3>Masse salariale'+(cmp?"":" — 6 derniers mois")+'</h3>'
+    +'<div class="lg"><span><i style="background:#B7C4BB"></i>Salaires et gratifications</span><span><i style="background:#D8CBA8"></i>Intérim</span></div></div>'
+    +graphMasse(mois,YM)+"</div>";
+  h+=repartition();
+  h+='<div class="sec"><h2>À traiter</h2><span class="c">'+al.length+" élément"+(al.length>1?"s":"")+' · au 13 août 2026</span></div><div class="card">'
+  +(al.length?al.map(a=>{const s=SAL.find(x=>x.id===a.s);
+    return '<div class="alert '+a.n+'"><span class="pill">'+(a.n==="s"?"Bloquant":a.n==="w"?"À échéance":"À vérifier")+"</span>"
+    +'<div><div class="who">'+(a.glob?esc(a.t):esc(s.pr)+" "+esc(s.no)+" — "+esc(a.t))+'</div><div class="what">'+a.d+"</div></div>"
+    +(a.glob?"<span></span>":'<button class="btn sec sm" data-open="'+a.s+'">'+esc(a.a)+"</button>")+"</div>";}).join(""):'<div class="empty">Rien à traiter.</div>')+"</div>";
+  $("view").innerHTML=h;
+  $("ym").onchange=e=>{YM=e.target.value;render();};
+  $("ym2").onchange=e=>{YM2=e.target.value;render();};
+  document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{REP=b.dataset.rep;render();});
+  bindOpen();
+}
+
+function vTeam(){
+  $("crumb").textContent="Personnel";$("title").textContent="Équipe";
+  const base=FC==="actifs"?actifs():SAL.filter(s=>s.out);
+  const q=FQ.trim().toLowerCase();
+  const list=base.filter(s=>(!q||(s.pr+" "+s.no).toLowerCase().indexOf(q)>=0)&&(!FS||s.site===FS));
+  const grp=Object.keys(SITES).map(k=>({k:k,v:SITES[k],
+    l:list.filter(s=>s.site===k).sort((a,b)=>{
+      const pa=pdef(a,cur(a)?cur(a).p:null),pb=pdef(b,cur(b)?cur(b).p:null);
+      return (pa?pa.rk:99)-(pb?pb.rk:99)||a.no.localeCompare(b.no,"fr");})})).filter(g=>g.l.length);
+  const ligne=s=>{const c=cur(s),p=c?pdef(s,c.p):null;
+    const mt=c?(c.taux?eur2(c.taux)+" /h":(c.s?eur(c.s):'<span class="mis">à compléter</span>')):"—";
+    return '<tr class="clic" data-open="'+s.id+'"><td style="padding-left:26px"><div class="nm">'+esc(s.pr)+" "+esc(s.no)+"</div>"
+      +(s.arret?'<div class="sb" style="color:var(--warn)">absent depuis le '+dc(s.arret.d)+"</div>":"")+"</td>"
+      +"<td>"+(p?esc(p.l):'<span class="mis">—</span>')+"</td><td>"+chip(s)+"</td>"
+      +'<td class="hide-sm num">'+dc(s.ent)+'</td><td class="hide-sm">'+anc(s)+"</td>"+(DEMO?"":'<td class="r num">'+mt+"</td>")+"</tr>";};
+  $("view").innerHTML=
+  (DEMO?'<div class="ck info" style="margin-bottom:16px"><span class="i">NOTE</span><span>Identités fictives. Les rémunérations ne sont pas affichées dans cette démonstration.</span></div>':"")
+  +'<div class="filters"><input type="search" id="fq" placeholder="Rechercher un nom" value="'+esc(FQ)+'">'
+  +'<select id="fs"><option value="">Tous les lieux</option>'+Object.keys(SITES).map(k=>'<option value="'+k+'"'+(FS===k?" selected":"")+">"+SITES[k].court+"</option>").join("")+"</select>"
+  +'<select id="fc"><option value="actifs"'+(FC==="actifs"?" selected":"")+">En poste ("+actifs().length+')</option><option value="anciens"'+(FC==="anciens"?" selected":"")+">Anciens ("+(SAL.length-actifs().length)+")</option></select></div>"
+  +'<div class="card"><table><thead><tr><th>Personne</th><th>Poste</th><th>Contrat</th><th class="hide-sm">Entrée</th><th class="hide-sm">Ancienneté</th><th class="r">Brut mensuel</th></tr></thead><tbody>'
+  +(grp.length?grp.map(g=>{
+    const tot=g.l.reduce((t,s)=>{const c=cur(s);return t+(c&&c.s?c.s:0);},0);
+    let out='<tr class="grp"><td colspan="6"><div class="g"><span class="bar-l" style="background:'+g.v.col+'"></span>'
+      +esc(g.v.nom)+" · "+(g.v.regime==="hcr"?"HCR":"régime agricole")+" · "+esc(g.v.org)
+      +'<span class="n">'+g.l.length+" personne"+(g.l.length>1?"s":"")+(DEMO?"":" · "+eur(tot)+" brut mensuel")+"</span></div></td></tr>";
+    if(g.v.regime==="hcr"){
+      POLE_ORD.filter(po=>po!=="potager").forEach(po=>{
+        const sl=g.l.filter(s=>poleDe(s)===po);if(!sl.length)return;
+        const st=sl.reduce((t,s)=>{const c=cur(s);return t+(c&&c.s?c.s:0);},0);
+        out+='<tr class="sgrp"><td colspan="6"><div class="g2">'+esc(POLES[po])
+          +'<span class="n">'+sl.length+" pers."+(DEMO?"":" · "+eur(st))+"</span></div></td></tr>";
+        const sub=SPOLE_ORD[po];
+        if(sub){
+          sub.forEach(sp=>{
+            const ssl=sl.filter(s=>spoleDe(s)===sp);if(!ssl.length)return;
+            const sst=ssl.reduce((t,s)=>{const c=cur(s);return t+(c&&c.s?c.s:0);},0);
+            out+='<tr class="ssgrp"><td colspan="6"><div class="g3">'+esc(SPOLES[sp])
+              +'<span class="n">'+ssl.length+" pers."+(DEMO?"":" · "+eur(sst))+"</span></div></td></tr>"+ssl.map(ligne).join("");});
+          const rest=sl.filter(s=>!spoleDe(s)||sub.indexOf(spoleDe(s))<0);
+          if(rest.length)out+=rest.map(ligne).join("");
+        } else out+=sl.map(ligne).join("");});
+    } else out+=g.l.map(ligne).join("");
+    return out;}).join("")
+  :'<tr><td colspan="6"><div class="empty">Aucun résultat.</div></td></tr>')+"</tbody></table></div>";
+  const fq=$("fq");fq.oninput=()=>{FQ=fq.value;render();const n=$("fq");n.focus();n.setSelectionRange(n.value.length,n.value.length);};
+  $("fs").onchange=e=>{FS=e.target.value;render();};$("fc").onchange=e=>{FC=e.target.value;render();};
+  bindOpen();
+}
+function vPerson(){
+  const s=SAL.find(x=>x.id===SID),c=cur(s),p=c?pdef(s,c.p):null,st=SITES[s.site],prem=s.h[0];
+  const fe=prem&&prem.es?addMois(s.ent,prem.es):null;
+  $("crumb").innerHTML='<button class="lnk" id="bk">Équipe</button> · '+(s.ty==="stg"?"Stagiaire":"Fiche salarié");
+  $("title").textContent=s.pr+" "+s.no;
+  const al=alertes().filter(a=>a.s===s.id&&!a.glob);
+  let body="";
+  if(TAB==="profil"){
+    body='<div class="card"><div class="dl">'
+    +'<div><div class="k">Nom complet</div><div class="v ed">'+esc(s.pr)+" "+esc(s.no)+"</div></div>"
+    +'<div><div class="k">Date de naissance</div><div class="v num">'+(s.na?dc(s.na):'<span class="mis">à compléter</span>')+"</div></div>"
+    +'<div><div class="k">Adresse</div><div class="v">'+esc(s.ad)+"</div></div>"
+    +'<div><div class="k">Statut au regard du séjour</div><div class="v">'+(s.sj==="fr"?"Français":s.sj==="ue"?"Ressortissant UE, EEE ou Suisse":"Hors UE")+"</div></div>"
+    +(s.sj==="hors"?'<div><div class="k">Titre de séjour</div><div class="v num">'+esc(s.ts||"—")+" · exp. "+dc(s.tf)+"</div></div>":"")
+    +'<div><div class="k">Lieu de travail</div><div class="v">'+esc(st.nom)+"</div></div>"
+    +'<div><div class="k">Convention et organisme</div><div class="v">'+(st.regime==="hcr"?"HCR":"Agricole")+" · "+esc(st.org)+"</div></div>"
+    +(s.ty==="stg"?'<div><div class="k">École</div><div class="v">'+esc(s.ecole)+'</div></div><div><div class="k">Tuteur</div><div class="v">'+esc(s.tuteur)+"</div></div>"
+      +'<div><div class="k">Période de stage</div><div class="v num">'+dc(s.ent)+" → "+dc(s.fin)+'</div></div><div><div class="k">Gratification</div><div class="v ed num">'+eur2(s.grat)+" / mois</div></div>":"")
+    +"</div></div>";
+  }else if(TAB==="contrat"){
+    if(s.ty==="stg"){
+      body='<div class="ck info"><span class="i">INFO</span><span>Les stagiaires relèvent d\'une convention tripartite signée avec l\'école. Aucun contrat n\'est produit ici : la convention est importée et rattachée à la fiche.</span></div>'
+      +'<div class="card"><div class="dl">'
+      +'<div><div class="k">Service d\'affectation</div><div class="v ed">'+(p?esc(p.l):"—")+"</div></div>"
+      +'<div><div class="k">École</div><div class="v">'+esc(s.ecole)+'</div></div><div><div class="k">Tuteur</div><div class="v">'+esc(s.tuteur)+"</div></div>"
+      +'<div><div class="k">Durée hebdomadaire</div><div class="v num">'+(c?c.hh+" h":"—")+"</div></div>"
+      +'<div><div class="k">Gratification mensuelle</div><div class="v ed num">'+eur2(s.grat)+"</div></div>"
+      +'<div><div class="k">Convention</div><div class="v">'+(JOURNAL.some(x=>x.sal===s.id&&x.src==="imp")?"importée":'<span class="mis">non rattachée</span>')+"</div></div></div></div>";
+    }else{
+      const eq=c&&c.hh>35?hEq(c.hh):null,tx=eq&&c.s?c.s/eq:null;
+      body='<div class="card"><div class="dl">'
+      +'<div><div class="k">Poste actuel</div><div class="v ed">'+(p?esc(p.l):'<span class="mis">non défini</span>')+"</div></div>"
+      +'<div><div class="k">Classification</div><div class="v">niveau '+(p&&p.n?p.n:"—")+" · échelon "+(p&&p.e?p.e:"—")+(p&&p.c?" · coeff "+p.c:"")+(p&&p.statut?" · "+p.statut:"")+"</div></div>"
+      +'<div><div class="k">Nature du contrat</div><div class="v">'+(NATURES[prem?prem.nat:"cdi"]||"—")+(c&&c.fin?" jusqu'au "+dc(c.fin):"")+"</div></div>"
+      +'<div><div class="k">Durée du travail</div><div class="v num">'+(c&&c.hh?c.hh+" h / semaine"+(p&&p.annualise?" (annualisé 1 607 h)":", soit "+mensu(c.hh)+" h mensualisées"):'<span class="mis">non définie</span>')+"</div></div>"
+      +(DEMO?'<div><div class="k">Rémunération brute</div><div class="v" style="color:var(--faint);font-size:13px">non affichée en démonstration</div></div>'
+        +'<div><div class="k">Contrôle SMIC</div><div class="v" style="font-size:14px">'+(tx?(tx<PARAM.smic?'<span class="mis">sous le minimum</span>':"conforme"):"—")+"</div></div>"
+      :'<div><div class="k">Rémunération brute</div><div class="v ed num">'+(c?(c.taux?eur2(c.taux)+" / heure":(c.s?eur2(c.s)+" / mois":'<span class="mis">non définie</span>')):"—")+"</div></div>"
+      +'<div><div class="k">Taux de base implicite</div><div class="v num">'+(tx?tx.toFixed(2).replace(".",",")+" €/h"+(tx<PARAM.smic?' <span class="mis">sous le SMIC</span>':""):"—")+"</div></div>")
+      +'<div><div class="k">Période d\'essai</div><div class="v">'+(prem&&prem.es?prem.es+" mois → "+dc(fe)+(iso(TODAY)<fe?" (en cours)":" (échue)"):"—")+"</div></div>"
+      +'<div><div class="k">Congés payés</div><div class="v">'+PARAM.cp+" jours ouvrés</div></div></div></div>";}
+  }else if(TAB==="hist"){
+    body='<div class="card"><div class="tl">'+s.h.slice().reverse().map((e,i)=>{
+      const pp=pdef(s,e.p),pe=s.h[s.h.length-2-i],dl=pe&&pe.s&&e.s?e.s-pe.s:0;
+      return '<div class="ev '+(i===0&&!s.out?"cur":"")+'"><div class="d">'+dc(e.d)+"</div>"
+      +'<div class="t">'+(pp?esc(pp.l):esc(e.p))+(DEMO?"":(e.s?" — "+eur2(e.s):(e.taux?" — "+eur2(e.taux)+" /h":"")))+"</div>"
+      +'<div class="s">'+esc(e.m)+" · "+(NATURES[e.nat]||"—")+" · "+(e.hh?e.hh+" h/sem":"heures non définies")+(pp&&pp.n?" · niveau "+pp.n+" échelon "+pp.e:"")+"</div>"
+      +(dl?'<div class="delta">'+(DEMO?"revalorisation":"+ "+eur2(dl)+" (+ "+(dl/pe.s*100).toFixed(1).replace(".",",")+" %)")+"</div>":"")
+      +'<div style="margin-top:6px;display:flex;gap:6px"><button class="btn sec sm" data-situ="'+(s.h.length-1-i)+'">Modifier</button>'
+      +'<button class="btn sec sm" data-dsitu="'+(s.h.length-1-i)+'">Annuler</button></div>'+"</div>";}).join("")
+    +'<div class="ev '+(s.out?"out":"")+'"><div class="d">'+dc(s.ent)+'</div><div class="t">Entrée dans l\'entreprise</div><div class="s">Ancienneté '+(s.out?"totale":"à ce jour")+" : "+anc(s)+"</div></div>"
+    +(s.out?'<div class="ev out"><div class="d">'+dc(s.out)+'</div><div class="t">Fin de contrat</div><div class="s">Fiche conservée, sortie des effectifs</div></div>':"")+"</div></div>";
+  }else{
+    const js=JOURNAL.filter(j=>j.sal===s.id);
+    body='<div class="card">'+(js.length?js.map(j=>{const d=DOCS.find(x=>x.id===j.doc);
+      return '<div class="alert '+(j.src==="imp"?"w":"i")+'"><span class="pill">'+(j.src==="imp"?"Importé":"Généré")+"</span>"
+      +'<div><div class="who">'+(j.src==="imp"?esc(j.nom):esc(d?d.l:j.doc)+(j.nat?" — "+NATURES[j.nat]:""))+"</div>"
+      +'<div class="what">'+dc(j.d)+" · "+esc(j.by)+(j.cat?" · "+esc(j.cat):"")+"</div></div>"
+      +'<div style="display:flex;gap:6px"><button class="btn sec sm" disabled>PDF</button><button class="btn sec sm" data-annul="'+j.id+'">Annuler</button></div></div>';}).join(""):'<div class="empty">Aucun document rattaché.</div>')+"</div>";
+  }
+  $("view").innerHTML=
+  '<div class="phead"><div class="top"><div><h2>'+esc(s.pr)+" "+esc(s.no)+'</h2><div class="role">'+(p?esc(p.l):"poste non défini")+" · "+esc(st.court)+" "+chip(s)+"</div></div>"
+  +'<div class="acts">'
+  +(s.ty==="stg"?'<button class="btn" data-act="imp">Importer un document</button>'
+    :'<button class="btn" data-act="doc">Produire un document</button><button class="btn sec" data-act="imp">Importer</button>')
+  +(!s.out&&s.ty!=="stg"?'<button class="btn sec" data-act="evo">Faire évoluer</button><button class="btn sec" data-act="fin">Fin de contrat</button>':"")
+  +(s.out?'<button class="btn sec" data-act="reint">Réintégrer</button>':"")
+  +'</div></div><div class="dl" style="margin-top:16px">'
+  +'<div><div class="k">Entrée</div><div class="v num">'+dc(s.ent)+"</div></div>"
+  +'<div><div class="k">'+(s.out?"Sortie":s.ty==="stg"?"Fin de stage":"Ancienneté")+'</div><div class="v num">'+(s.out?dc(s.out):s.ty==="stg"?dc(s.fin):anc(s))+"</div></div>"
+  +(DEMO?'<div><div class="k">Rémunération</div><div class="v" style="color:var(--faint);font-size:13px">non affichée en démonstration</div></div>'
+  :'<div><div class="k">'+(s.ty==="stg"?"Gratification":"Brut mensuel")+'</div><div class="v ed num">'+(c?(c.taux?eur2(c.taux)+" /h":(c.s?eur(c.s):"—")):"—")+"</div></div>")
+  +'<div><div class="k">Documents</div><div class="v num">'+JOURNAL.filter(j=>j.sal===s.id).length+"</div></div></div></div>"
+  +(al.length?'<div class="card" style="margin-bottom:18px">'+al.map(a=>'<div class="alert '+a.n+'"><span class="pill">'+(a.n==="s"?"Bloquant":a.n==="w"?"À échéance":"À vérifier")+'</span><div><div class="who">'+esc(a.t)+'</div><div class="what">'+a.d+"</div></div><span></span></div>").join("")+"</div>":"")
+  +'<div class="tabs"><button data-tab="profil" class="'+(TAB==="profil"?"on":"")+'">Profil</button>'
+  +'<button data-tab="contrat" class="'+(TAB==="contrat"?"on":"")+'">'+(s.ty==="stg"?"Stage":"Contrat et rémunération")+"</button>"
+  +'<button data-tab="hist" class="'+(TAB==="hist"?"on":"")+'">Parcours</button>'
+  +'<button data-tab="docs" class="'+(TAB==="docs"?"on":"")+'">Documents</button></div>'+body;
+  $("bk").onclick=()=>{SID=null;VUE="team";render();};
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;render();});
+  document.querySelectorAll("[data-situ]").forEach(b=>b.onclick=()=>openSitu(s.id,+b.dataset.situ));
+  document.querySelectorAll("[data-dsitu]").forEach(b=>b.onclick=()=>supprSitu(s.id,+b.dataset.dsitu));
+  document.querySelectorAll("[data-annul]").forEach(b=>b.onclick=()=>annulerDoc(+b.dataset.annul));
+  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{const a=b.dataset.act;
+    if(a==="reint"){s.out=null;toast(s.pr+" est réintégré"+(s.g==="f"?"e":"")+".");render();return;}
+    openPanel(a==="fin"?"fin":a==="evo"?"evo":a==="imp"?"import":"doc",s.id);});
+}
+function vDocs(){
+  $("crumb").textContent="Personnel";$("title").textContent="Documents";
+  const gen=JOURNAL.filter(j=>j.src==="gen"),imp=JOURNAL.filter(j=>j.src==="imp");
+  const row=j=>{const s=SAL.find(x=>x.id===j.sal),d=DOCS.find(x=>x.id===j.doc);
+    return '<tr class="clic" data-open="'+j.sal+'"><td class="num">'+dc(j.d)+"</td>"
+    +"<td>"+(j.src==="imp"?esc(j.nom):esc(d?d.l:j.doc)+(j.nat?" — "+NATURES[j.nat]:""))+"</td>"
+    +'<td><span class="nm" style="font-size:14.5px">'+esc(s.pr)+" "+esc(s.no)+"</span></td>"
+    +'<td class="hide-sm">'+esc(SITES[s.site].court)+'</td><td class="hide-sm">'+esc(j.by)+"</td>"
+    +'<td class="r"><button class="btn sec sm" data-annul="'+j.id+'">Annuler</button></td></tr>';};
+  $("view").innerHTML=
+  '<div class="sec"><h2>Documents générés</h2><span class="c">'+gen.length+"</span></div>"
+  +'<div class="card"><table><thead><tr><th>Date</th><th>Document</th><th>Personne</th><th class="hide-sm">Lieu</th><th class="hide-sm">Émis par</th><th class="r">PDF</th></tr></thead><tbody>'+gen.map(row).join("")+"</tbody></table></div>"
+  +'<div class="sec"><h2>Documents importés</h2><span class="c">'+imp.length+" · conventions de stage, pièces reçues</span></div>"
+  +'<div class="card"><table><thead><tr><th>Date</th><th>Document</th><th>Personne</th><th class="hide-sm">Lieu</th><th class="hide-sm">Déposé par</th><th class="r">PDF</th></tr></thead><tbody>'
+  +(imp.length?imp.map(row).join(""):'<tr><td colspan="6"><div class="empty">Aucun document importé.</div></td></tr>')+"</tbody></table></div>";
+  bindOpen();
+  document.querySelectorAll("[data-annul]").forEach(b=>b.onclick=e=>{e.stopPropagation();annulerDoc(+b.dataset.annul);});
+}
+function vInterim(){
+  $("crumb").textContent="Personnel";$("title").textContent="Intérim";
+  const mo=masse(YM),an=[];for(let k=0;k<12;k++)an.push(itMois(ymAdd(YM,-k)));
+  const cum=an.reduce((t,x)=>t+x,0);
+  $("view").innerHTML=
+  '<div class="ck info" style="margin-bottom:18px"><span class="i">INFO</span><span>Les intérimaires ne sont pas salariés de la SAS RPG : ni fiche, ni contrat produit ici. Seule la facture est enregistrée — nombre de personnes, heures et coût — puis répartie au prorata des jours sur les mois qu\'elle couvre.</span></div>'
+  +'<div class="kpis">'
+  +'<div class="kpi"><div class="k">Coût '+ymLabel(YM)+'</div><div class="v">'+eur(mo.it)+'</div><div class="s">'+(mo.tot?(mo.it/mo.tot*100).toFixed(1).replace(".",","):0)+" % de la masse salariale</div></div>"
+  +'<div class="kpi"><div class="k">Intérimaires '+ymLabel(YM)+'</div><div class="v">'+itNb(YM)+'</div><div class="s">sur les factures couvrant le mois</div></div>'
+  +'<div class="kpi"><div class="k">Cumul 12 mois</div><div class="v">'+eur(cum)+'</div><div class="s">'+INTERIM.length+" facture(s) enregistrée(s)</div></div>"
+  +'<div class="kpi"><div class="k">Heures facturées</div><div class="v">'+INTERIM.reduce((t,f)=>t+f.h,0)+'</div><div class="s">toutes factures confondues</div></div></div>'
+  +'<div class="sec"><h2>Factures</h2><span class="c">'+INTERIM.length+"</span></div>"
+  +'<div class="card"><table><thead><tr><th>Facture</th><th>Agence</th><th class="hide-sm">Lieu</th><th>Période couverte</th><th class="r">Personnes</th><th class="r">Heures</th><th class="r">Montant HT</th></tr></thead><tbody>'
+  +INTERIM.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(f=>"<tr><td>n° "+esc(f.num)+'<div class="sb">'+dc(f.d)+"</div></td><td>"+esc(f.ag)+(f.qualif?'<div class="sb">'+esc(f.qualif)+"</div>":"")+"</td>"
+    +'<td class="hide-sm">'+esc(SITES[f.site].court)+'</td><td class="num">'+dc(f.deb)+" → "+dc(f.fin)+"</td>"
+    +'<td class="r num">'+f.nb+'</td><td class="r num">'+f.h+'</td><td class="r num">'+eur(f.ht)+"</td></tr>").join("")+"</tbody></table></div>"
+  +'<div class="sec"><h2>Répartition sur les mois couverts</h2></div>'
+  +'<div class="card"><table><thead><tr><th>Mois</th><th class="r">Coût réparti</th><th class="r">Part de la masse salariale</th></tr></thead><tbody>'
+  +[...new Set(INTERIM.flatMap(f=>{const l=[];let y=f.deb.slice(0,7);while(y<=f.fin.slice(0,7)){l.push(y);y=ymAdd(y,1);}return l;}))].sort().reverse()
+    .map(y=>{const v=itMois(y),t=masse(y).tot;return "<tr><td>"+ymLabel(y)+'</td><td class="r num">'+eur(v)+'</td><td class="r num">'+(t?(v/t*100).toFixed(1).replace(".",","):0)+" %</td></tr>";}).join("")
+  +"</tbody></table></div>";
+}
+function vRef(){
+  $("crumb").textContent="Configuration";$("title").textContent="Référentiel";
+  const hd='<thead><tr><th>Intitulé</th><th>Niveau</th><th>Échelon</th><th class="hide-sm">Coeff.</th><th>Heures</th><th class="r">Rémunération</th><th class="r hide-sm">Taux implicite</th><th></th></tr></thead>';
+  const ligne=(r,p)=>"<tr><td style=\"padding-left:26px\">"+esc(p.l)+"</td>"
+    +'<td class="num">'+(p.n||'<span class="mis">—</span>')+'</td><td class="num">'+(p.e||'<span class="mis">—</span>')+"</td>"
+    +'<td class="num hide-sm">'+(p.c||"—")+"</td>"
+    +'<td class="num">'+(p.annualise?"1 607 h/an":(p.h!==null&&p.h!==undefined?p.h+" h":'<span class="mis">—</span>'))+"</td>"
+    +'<td class="r num">'+(p.taux?eur2(p.taux)+" /h":(p.s!==null&&p.s!==undefined?eur(p.s):'<span class="mis">à compléter</span>'))+"</td>"
+    +'<td class="r num hide-sm">'+(p.s&&p.h&&p.h>35?(p.s/hEq(p.h)).toFixed(2).replace(".",",")+" €":"—")+"</td>"
+    +'<td class="r"><button class="btn sec sm" data-edit="'+r+"|"+p.id+'">Modifier</button></td></tr>';
+  const entete=(txt,n,niv)=>niv===2
+    ? '<tr class="sgrp"><td colspan="8"><div class="g2">'+esc(txt)+'<span class="n">'+n+" poste"+(n>1?"s":"")+"</span></div></td></tr>"
+    : '<tr class="ssgrp"><td colspan="8"><div class="g3">'+esc(txt)+'<span class="n">'+n+" poste"+(n>1?"s":"")+"</span></div></td></tr>";
+  const corpsHcr=()=>{
+    const L=POSTES.hcr.slice().sort((a,b)=>a.rk-b.rk);let out="";
+    POLE_ORD.filter(po=>po!=="potager").forEach(po=>{
+      const l=L.filter(p=>p.pole===po);if(!l.length)return;
+      out+=entete(POLES[po],l.length,2);
+      const sub=SPOLE_ORD[po];
+      if(sub){
+        sub.forEach(sp=>{const ll=l.filter(p=>p.spole===sp);if(!ll.length)return;
+          out+=entete(SPOLES[sp],ll.length,3)+ll.map(p=>ligne("hcr",p)).join("");});
+        const rest=l.filter(p=>!p.spole);if(rest.length)out+=rest.map(p=>ligne("hcr",p)).join("");
+      } else out+=l.map(p=>ligne("hcr",p)).join("");});
+    const libres=L.filter(p=>!p.pole);
+    if(libres.length)out+=entete("Apprentissage et stages",libres.length,2)
+      +'<tr class="ssgrp"><td colspan="8"><div class="g3">Rattachés au pôle de la personne, pas du poste</div></td></tr>'
+      +libres.map(p=>ligne("hcr",p)).join("");
+    return out;};
+  const corpsPot=()=>POSTES.potager.slice().sort((a,b)=>a.rk-b.rk).map(p=>ligne("potager",p)).join("");
+  $("view").innerHTML=
+  '<div class="ck ok" style="margin-bottom:20px"><span class="i">OK</span><span>Ces tables se modifient ici et se synchronisent avec le Google Sheet. Un nouvel intitulé, une revalorisation ou un changement d\'échelon s\'appliquent au prochain document produit. Les valeurs en rouge bloquent la génération.</span></div>'
+  +'<div class="sec"><h2>Postes — Varenne, convention HCR</h2><span class="c">'+POSTES.hcr.length+' postes</span><div class="grow"></div><button class="btn sec sm" data-add="hcr">Ajouter un poste</button></div>'
+  +'<div class="card"><table>'+hd+"<tbody>"+corpsHcr()+"</tbody></table></div>"
+  +'<div class="sec"><h2>Postes — Gros Chesnay et Bois Giroult, régime agricole</h2><span class="c">'+POSTES.potager.length+' postes</span><div class="grow"></div><button class="btn sec sm" data-add="potager">Ajouter un poste</button></div>'
+  +'<div class="card"><table>'+hd+"<tbody>"+corpsPot()+"</tbody></table></div>"
+  +'<div class="sec"><h2>Paramètres</h2><div class="grow"></div><button class="btn sec sm" data-param="1">Modifier</button></div>'
+  +'<div class="card"><div class="dl">'
+  +'<div><div class="k">SMIC horaire brut</div><div class="v ed num">'+eur2(PARAM.smic)+"</div></div>"
+  +'<div><div class="k">Minimum garanti</div><div class="v num">'+(PARAM.mg?eur2(PARAM.mg):'<span class="mis">à renseigner</span>')+"</div></div>"
+  +'<div><div class="k">Majorations HCR</div><div class="v">10 % (36-39) · 20 % (40-43) · 50 % (44+)</div></div>'
+  +'<div><div class="k">Plafond du prêt</div><div class="v num">'+eur(PARAM.pretMax)+"</div></div>"
+  +'<div><div class="k">Prêt — taux et durée</div><div class="v num">'+PARAM.pretTaux+" % sur "+PARAM.pretDuree+" mois</div></div>"
+  +'<div><div class="k">CDD à terme imprécis</div><div class="v num">'+PARAM.cddMin+" jours minimum</div></div>"
+  +'<div><div class="k">Congés payés</div><div class="v num">'+PARAM.cp+" jours ouvrés</div></div></div></div>";
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const a=b.dataset.edit.split("|");openPoste(a[0],a[1]);});
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openPoste(b.dataset.add,null));
+  document.querySelectorAll("[data-param]").forEach(b=>b.onclick=()=>openPanel("param",null));
+}
+function bindOpen(){document.querySelectorAll("[data-open]").forEach(el=>el.onclick=e=>{e.stopPropagation();SID=+el.dataset.open;TAB="profil";render();window.scrollTo({top:0});});}
+
+function vConfo(){
+  $("crumb").textContent="Pilotage";$("title").textContent="Conformité";
+  const L=anomalies(),cats=ANO_CAT.filter(c=>L.some(a=>a.cat===c));
+  const vis=ACAT?L.filter(a=>a.cat===ACAT):L;
+  const nb=k=>L.filter(a=>a.etat===k).length;
+  const ST={ouvert:"À examiner",corriger:"À corriger",exception:"Exception validée",regle:"Réglé"};
+  $("view").innerHTML=
+  (DEMO?'<div class="ck info" style="margin-bottom:14px"><span class="i">NOTE</span><span>Un cas de chaque type est présenté ici. Sur les données réelles, l\'outil en relève davantage, notamment plusieurs écarts de rémunération.</span></div>':"")
+  +'<div class="ck info" style="margin-bottom:18px"><span class="i">INFO</span><span>Ce registre rassemble tous les écarts relevés dans les données de paie, les contrats et les modèles. Chaque point porte le constat factuel et la question à poser. Une fois arbitré avec la RH, il se classe en <b>à corriger</b>, en <b>exception validée</b> ou en <b>réglé</b>.</span></div>'
+  +'<div class="kpis">'
+  +'<div class="kpi"><div class="k">Points relevés</div><div class="v">'+L.length+'</div><div class="s">'+L.filter(a=>a.g==="s").length+" bloquants</div></div>"
+  +'<div class="kpi"><div class="k">À examiner</div><div class="v">'+nb("ouvert")+'</div><div class="s">en attente d\'arbitrage</div></div>'
+  +'<div class="kpi"><div class="k">À corriger</div><div class="v" style="color:var(--stop)">'+nb("corriger")+'</div><div class="s">erreurs confirmées</div></div>'
+  +'<div class="kpi"><div class="k">Exceptions</div><div class="v" style="color:var(--info)">'+nb("exception")+'</div><div class="s">écarts justifiés</div></div>'
+  +'<div class="kpi"><div class="k">Réglés</div><div class="v" style="color:var(--ok)">'+nb("regle")+'</div><div class="s">clos</div></div></div>'
+  +'<div class="filters"><button class="btn '+(ACAT?"sec":"")+'" data-cat="">Tout ('+L.length+")</button>"
+  +cats.map(c=>'<button class="btn '+(ACAT===c?"":"sec")+'" data-cat="'+esc(c)+'">'+esc(c)+" ("+L.filter(a=>a.cat===c).length+")</button>").join("")
+  +'<div class="grow"></div><button class="btn sec" id="print">Imprimer pour la RH</button></div>'
+  +'<div class="card">'+vis.map(a=>
+    '<div class="ano"><div class="hd"><span class="pill" style="background:'+(a.g==="s"?"var(--stop-bg);color:var(--stop)":"var(--warn-bg);color:var(--warn)")+'">'+(a.g==="s"?"Bloquant":"À vérifier")+"</span>"
+    +'<span class="ti">'+esc(a.t)+'</span><span class="st '+a.etat+'">'+ST[a.etat]+"</span></div>"
+    +'<div class="co">'+esc(a.c)+"</div>"
+    +'<div class="qu"><b>Question à la RH</b>'+esc(a.q)+"</div>"
+    +(a.pers.length?'<div class="pe">Concerne : '+a.pers.map(esc).join(" · ")+"</div>":"")
+    +'<div class="ac">'+["ouvert","corriger","exception","regle"].map(k=>
+      '<button class="btn '+(a.etat===k?"":"sec")+' sm" data-ano="'+a.id+'|'+k+'">'+ST[k]+"</button>").join("")+"</div></div>").join("")+"</div>";
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ACAT=b.dataset.cat;render();});
+  document.querySelectorAll("[data-ano]").forEach(b=>b.onclick=()=>{
+    const x=b.dataset.ano.split("|");ANO_ETAT[x[0]]=x[1];
+    toast(x[1]==="exception"?"Écart classé en exception validée.":x[1]==="corriger"?"Point classé à corriger.":x[1]==="regle"?"Point classé réglé.":"Point remis à examiner.");
+    render();});
+  $("print").onclick=()=>window.print();
+}
+
+
+/* ---------- corrections et annulations ---------- */
+function openSitu(sid,idx){
+  const s=SAL.find(x=>x.id===sid),e=s.h[idx];
+  PV={mode:"situ",sid:sid,step:0,gen:false,idx:idx};
+  P.doc="contrat";P.nat=e.nat;P.poste=e.p;P.hh=String(e.hh||"");
+  P.sal=e.s?String(e.s):"";P.eff=e.d;P.es=e.es!==undefined?String(e.es):"";
+  P.fin=e.fin||"";P.motif=e.m||"";P.mode="grille";
+  $("ov").classList.add("on");$("panel").classList.add("on");renderPanel();
+}
+function supprSitu(sid,idx){
+  const s=SAL.find(x=>x.id===sid),e=s.h[idx],p=pdef(s,e.p);
+  if(s.h.length===1){
+    if(!confirm("C'est la seule situation de "+s.pr+". La supprimer laissera la fiche sans contrat. Continuer ?"))return;
+  }else if(!confirm("Annuler la situation du "+dc(e.d)+" — "+(p?p.l:e.p)+" ? Le parcours reviendra à la situation précédente."))return;
+  s.h.splice(idx,1);
+  if(s.h.length&&s.h[0].d>s.ent)s.ent=s.h[0].d;
+  toast("Situation annulée. Le parcours est revenu à l'état précédent.");
+  render();
+}
+function annulerDoc(jid){
+  const j=JOURNAL.find(x=>x.id===jid);if(!j)return;
+  const s=SAL.find(x=>x.id===j.sal);
+  const lib=j.src==="imp"?j.nom:(DOCS.find(d=>d.id===j.doc)||{l:j.doc}).l;
+  let effet="";
+  if(j.src==="gen"&&j.doc==="contrat")effet=" La situation correspondante sera retirée du parcours.";
+  if(j.src==="gen"&&j.doc==="rupture_essai")effet=" "+s.pr+" sera réintégré"+(s.g==="f"?"e":"")+" dans l'équipe.";
+  if(!confirm("Annuler « "+lib+" » du "+dc(j.d)+" pour "+s.pr+" "+s.no+" ?"+effet))return;
+  if(j.src==="gen"&&j.doc==="contrat"&&s.h.length){
+    s.h.pop();
+    if(s.h.length&&s.h[0].d>s.ent)s.ent=s.h[0].d;
+  }
+  if(j.src==="gen"&&j.doc==="rupture_essai")s.out=null;
+  JOURNAL=JOURNAL.filter(x=>x.id!==jid);
+  toast("Document annulé"+(effet?" et effet repris":"")+".");
+  render();
+}
+function openPoste(reg,id){
+  const p=id?POSTES[reg].find(x=>x.id===id):null;
+  P.rf={id:id,reg:reg,l:p?p.l:"",n:p&&p.n?p.n:"",e:p&&p.e?p.e:"",c:p&&p.c?p.c:"",
+    h:p&&p.h!==null&&p.h!==undefined?String(p.h):"",s:p&&p.s!==null&&p.s!==undefined?String(p.s):"",
+    statut:p&&p.statut?p.statut:"",rk:p?String(p.rk):String(POSTES[reg].length+1)};
+  openPanel("poste",null);
+}
+function openPanel(mode,sid){
+  PV={mode:mode,sid:sid,step:0,gen:false};
+  if(["poste","param","interim","import","situ"].indexOf(mode)<0)
+    Object.assign(P,{doc:null,nat:null,poste:null,hh:"",sal:"",mode:"grille",motif:"",eff:"",es:"2",renouv:"",sortie:"",abs:"",terme:"precis",fin:"",rempl:"",motifAbs:"congés payés",montant:""});
+  if(mode==="evo"){P.doc="contrat";P.nat="avenant";P.tout=false;PV.step=2;prefill();}
+  if(mode==="import"){const s=sid?SAL.find(x=>x.id===sid):null;
+    P.im={cat:s&&s.ty==="stg"?"Convention de stage":"Pièce administrative",nom:"",d:iso(TODAY)};}
+  $("ov").classList.add("on");$("panel").classList.add("on");renderPanel();
+}
+function closePanel(){$("ov").classList.remove("on");$("panel").classList.remove("on");}
+function prefill(){const s=SAL.find(x=>x.id===PV.sid);if(!s)return;const c=cur(s);
+  if(c){P.poste=c.p;P.hh=String(c.hh||"");const pd=pdef(s,c.p);P.sal=pd&&pd.s!==null&&pd.s!==undefined?String(pd.s):(c.s?String(c.s):"");}}
+function pSteps(){
+  if(["nouveau","fin","import","poste","param","interim","situ"].indexOf(PV.mode)>=0)return["Saisie"];
+  const a=["Document"];if(P.doc==="contrat")a.push("Nature");if(P.doc)a.push("Informations","Vérification");return a;}
+function renderPanel(){
+  const s=PV.sid?SAL.find(x=>x.id===PV.sid):null,st=pSteps();
+  const T={nouveau:"Ajouter une personne",fin:"Enregistrer une fin de contrat",evo:"Faire évoluer",
+    import:"Importer un document",poste:P.rf.id?"Modifier un poste":"Ajouter un poste",param:"Paramètres",interim:"Enregistrer une facture d'intérim",doc:"Produire un document",situ:"Corriger une situation"};
+  $("p-t").textContent=T[PV.mode]||"—";
+  $("p-s").textContent=s?s.pr+" "+s.no+" · "+SITES[s.site].court:(PV.mode==="poste"?(P.rf.reg==="hcr"?"Convention HCR":"Régime agricole"):"");
+  let b=st.length>1?'<div class="steps">'+st.map((x,i)=>'<i class="'+(i<=PV.step?"on":"")+'"></i>').join("")+"</div>":"";
+  if(PV.mode==="nouveau"){const N=P.nv,stg=N.ty==="stg";
+    b+='<div class="box"><p class="boxh">Type</p><div class="r2">'
+    +'<button class="opt '+(!stg?"sel":"")+'" data-ty="sal"><span class="t">Salarié</span><span class="d">Contrat produit ici</span></button>'
+    +'<button class="opt '+(stg?"sel":"")+'" data-ty="stg"><span class="t">Stagiaire</span><span class="d">Convention signée avec l\'école</span></button></div></div>'
+    +'<div class="box"><p class="boxh">Identité</p><div class="r2">'
+    +'<div class="fld"><label>Prénom</label><input data-n="pr" value="'+esc(N.pr)+'"></div>'
+    +'<div class="fld"><label>Nom</label><input data-n="no" value="'+esc(N.no)+'"></div></div><div class="r3">'
+    +'<div class="fld"><label>Genre</label><select data-n="g"><option value="m"'+(N.g==="m"?" selected":"")+'>Masculin</option><option value="f"'+(N.g==="f"?" selected":"")+'>Féminin</option></select></div>'
+    +'<div class="fld"><label>Naissance</label><input type="date" data-n="na" value="'+N.na+'"></div>'
+    +'<div class="fld"><label>Séjour</label><select data-n="sj"><option value="fr"'+(N.sj==="fr"?" selected":"")+'>Français</option><option value="ue"'+(N.sj==="ue"?" selected":"")+'>UE, EEE, Suisse</option><option value="hors"'+(N.sj==="hors"?" selected":"")+'>Hors UE</option></select></div></div>'
+    +'<div class="fld"><label>Adresse</label><input data-n="ad" value="'+esc(N.ad)+'" placeholder="Numéro, rue, code postal, ville"></div></div>'
+    +'<div class="box"><p class="boxh">Rattachement</p><div class="r2">'
+    +'<div class="fld"><label>Lieu de travail</label><select data-n="site">'+Object.keys(SITES).map(k=>'<option value="'+k+'"'+(N.site===k?" selected":"")+">"+SITES[k].nom+"</option>").join("")+"</select></div>"
+    +'<div class="fld"><label>'+(stg?"Début du stage":"Date d'entrée")+'</label><input type="date" data-n="ent" value="'+N.ent+'"></div></div>'
+    +(stg?'<div class="r2"><div class="fld"><label>Fin du stage</label><input type="date" data-n="fin" value="'+N.fin+'"></div>'
+      +'<div class="fld"><label>Gratification mensuelle (€)</label><input type="number" data-n="grat" value="'+esc(N.grat)+'"></div></div>'
+      +'<div class="r2"><div class="fld"><label>École</label><input data-n="ecole" value="'+esc(N.ecole)+'"></div>'
+      +'<div class="fld"><label>Tuteur</label><input data-n="tuteur" value="'+esc(N.tuteur)+'"></div></div>'
+      +'<p class="hint">Aucun contrat ne sera produit. La convention de l\'école s\'importe ensuite depuis la fiche.</p>'
+      :'<p class="hint">Le premier contrat se crée ensuite depuis la fiche.</p>')+"</div>";}
+  else if(PV.mode==="situ"){const list=POSTES[SITES[s.site].regime].slice().sort((a,b)=>a.rk-b.rk),p=pdef(s,P.poste);
+    b+='<div class="ck warn" style="margin-bottom:14px"><span class="i">VOIR</span><span>Cette correction modifie l\'historique sans produire de document. Si le contrat a déjà été signé, une modification réelle exige un avenant.</span></div>'
+    +'<div class="box"><div class="fld"><label>Poste</label><select data-v="poste">'
+    +list.map(x=>'<option value="'+x.id+'"'+(P.poste===x.id?" selected":"")+">"+x.l+"</option>").join("")+"</select>"
+    +'<p class="hint">'+(p?"niveau "+(p.n||"—")+" · échelon "+(p.e||"—")+(p.c?" · coeff "+p.c:""):"—")+"</p></div><div class=\"r2\">"
+    +'<div class="fld"><label>Heures / semaine</label><input type="number" step="0.5" data-v="hh" value="'+esc(P.hh)+'"></div>'
+    +'<div class="fld"><label>Brut mensuel (€)</label><input type="number" data-v="sal" value="'+esc(P.sal)+'"></div></div><div class="r2">'
+    +'<div class="fld"><label>Date d\'effet</label><input type="date" data-v="eff" value="'+P.eff+'"></div>'
+    +'<div class="fld"><label>Nature</label><select data-v="nat">'+["cdi","cdd_rempl","cdd_surcroit","saisonnier","avenant","stage"].map(k=>'<option value="'+k+'"'+(P.nat===k?" selected":"")+">"+NATURES[k]+"</option>").join("")+"</select></div></div>"
+    +'<div class="fld"><label>Motif</label><input data-v="motif" value="'+esc(P.motif)+'" placeholder="Promotion, revalorisation, correction de saisie…"></div></div>';
+    const h=parseFloat(P.hh),sv=parseFloat(P.sal);
+    if(SITES[s.site].regime==="hcr"&&h>35&&sv){const eq=hEq(h),tx=sv/eq;
+      b+=tx<PARAM.smic?'<div class="ck stop"><span class="i">STOP</span><span>Taux implicite '+tx.toFixed(2).replace(".",",")+" €/h, sous le SMIC. Minimum "+eur2(eq*PARAM.smic)+".</span></div>"
+      :'<div class="ck ok"><span class="i">OK</span><span>Taux implicite '+tx.toFixed(2).replace(".",",")+" €/h, conforme.</span></div>";}}
+  else if(PV.mode==="fin"){
+    b+='<div class="box"><p class="boxh">Sortie des effectifs</p><div class="fld"><label>Date de fin de contrat</label><input type="date" data-v="sortie" value="'+P.sortie+'"></div>'
+    +'<p class="hint">'+esc(s.pr)+" passera dans « Anciens ». La fiche, le parcours et les documents sont conservés.</p></div>"
+    +(P.sortie?'<div class="ck ok"><span class="i">OK</span><span>Ancienneté totale à la sortie : '+(jours(s.ent,P.sortie)/365.25).toFixed(1).replace(".",",")+" ans.</span></div>":"")
+    +(P.sortie&&P.sortie<s.ent?'<div class="ck stop"><span class="i">STOP</span><span>La date de sortie précède la date d\'entrée.</span></div>':"");}
+  else if(PV.mode==="import"){
+    b+='<div class="ck info" style="margin-bottom:14px"><span class="i">INFO</span><span>Le document est rattaché à la fiche et retrouvable depuis l\'onglet Documents. Aucune génération.</span></div>'
+    +'<div class="box"><div class="fld"><label>Catégorie</label><select data-i="cat">'
+    +["Convention de stage","Avenant à la convention","Pièce d'identité","Titre de séjour","Attestation externe","Certificat médical","Pièce administrative"].map(x=>"<option"+(P.im.cat===x?" selected":"")+">"+x+"</option>").join("")+"</select></div>"
+    +'<div class="fld"><label>Intitulé du document</label><input data-i="nom" value="'+esc(P.im.nom)+'" placeholder="Convention de stage — nom de l\'école"></div>'
+    +'<div class="fld"><label>Date du document</label><input type="date" data-i="d" value="'+P.im.d+'"></div>'
+    +'<div class="fld"><label>Fichier</label><input type="file" disabled><p class="hint">Le dépôt de fichier fonctionnera dans la version Drive.</p></div></div>';}
+  else if(PV.mode==="poste"){const R=P.rf;
+    b+='<div class="box"><div class="fld"><label>Intitulé</label><input data-r="l" value="'+esc(R.l)+'"></div><div class="r3">'
+    +'<div class="fld"><label>Niveau</label><input data-r="n" value="'+esc(R.n)+'" placeholder="I à V"></div>'
+    +'<div class="fld"><label>Échelon</label><input data-r="e" value="'+esc(R.e)+'"></div>'
+    +'<div class="fld"><label>Coefficient</label><input data-r="c" value="'+esc(R.c)+'" placeholder="agricole"></div></div><div class="r2">'
+    +'<div class="fld"><label>Heures / semaine</label><input type="number" step="0.5" data-r="h" value="'+esc(R.h)+'"></div>'
+    +'<div class="fld"><label>Brut mensuel (€)</label><input type="number" data-r="s" value="'+esc(R.s)+'"></div></div><div class="r2">'
+    +'<div class="fld"><label>Statut</label><input data-r="statut" value="'+esc(R.statut)+'" placeholder="agent de maîtrise, cadre…"></div>'
+    +'<div class="fld"><label>Rang hiérarchique</label><input type="number" data-r="rk" value="'+esc(R.rk)+'"><p class="hint">1 = le plus élevé</p></div></div></div>';
+    const h=parseFloat(R.h),sv=parseFloat(R.s);
+    if(R.reg==="hcr"&&h>35&&sv){const eq=hEq(h),tx=sv/eq;
+      b+=tx<PARAM.smic?'<div class="ck stop"><span class="i">STOP</span><span>Taux implicite '+tx.toFixed(2).replace(".",",")+" €/h, sous le SMIC. Minimum pour "+h+" h : <b>"+eur2(eq*PARAM.smic)+"</b>.</span></div>"
+      :'<div class="ck ok"><span class="i">OK</span><span>Taux implicite '+tx.toFixed(2).replace(".",",")+" €/h, conforme. Minimum "+eur2(eq*PARAM.smic)+".</span></div>";}}
+  else if(PV.mode==="param"){
+    b+='<div class="box"><div class="r2">'
+    +'<div class="fld"><label>SMIC horaire brut (€)</label><input type="number" step="0.01" data-p="smic" value="'+PARAM.smic+'"></div>'
+    +'<div class="fld"><label>Minimum garanti (€)</label><input type="number" step="0.01" data-p="mg" value="'+(PARAM.mg||"")+'"></div></div><div class="r3">'
+    +'<div class="fld"><label>Plafond du prêt (€)</label><input type="number" data-p="pretMax" value="'+PARAM.pretMax+'"></div>'
+    +'<div class="fld"><label>Taux du prêt (%)</label><input type="number" step="0.1" data-p="pretTaux" value="'+PARAM.pretTaux+'"></div>'
+    +'<div class="fld"><label>Durée (mois)</label><input type="number" data-p="pretDuree" value="'+PARAM.pretDuree+'"></div></div><div class="r2">'
+    +'<div class="fld"><label>CDD terme imprécis — minimum (jours)</label><input type="number" data-p="cddMin" value="'+PARAM.cddMin+'"></div>'
+    +'<div class="fld"><label>Congés payés (jours ouvrés)</label><input type="number" data-p="cp" value="'+PARAM.cp+'"></div></div>'
+    +'<p class="hint">Ces valeurs alimentent tous les contrôles et tous les documents.</p></div>';}
+  else if(PV.mode==="interim"){const I=P.it;
+    b+='<div class="ck info" style="margin-bottom:14px"><span class="i">INFO</span><span>Aucun détail par personne : le nombre d\'intérimaires, les heures et le montant suffisent. Le coût est réparti au prorata des jours sur les mois couverts.</span></div>'
+    +'<div class="box"><div class="r2"><div class="fld"><label>N° de facture</label><input data-t="num" value="'+esc(I.num||"")+'"></div>'
+    +'<div class="fld"><label>Agence</label><input data-t="ag" value="'+esc(I.ag)+'" placeholder="Agri-Intérim, Brigad…"></div></div><div class="r2">'
+    +'<div class="fld"><label>Lieu</label><select data-t="site">'+Object.keys(SITES).map(k=>'<option value="'+k+'"'+(I.site===k?" selected":"")+">"+SITES[k].court+"</option>").join("")+"</select></div>"
+    +'<div class="fld"><label>Qualification</label><input data-t="qualif" value="'+esc(I.qualif||"")+'" placeholder="Maraîcher, commis…"></div></div><div class="r2">'
+    +'<div class="fld"><label>Début de période couverte</label><input type="date" data-t="deb" value="'+(I.deb||"")+'"></div>'
+    +'<div class="fld"><label>Fin de période couverte</label><input type="date" data-t="fin" value="'+(I.fin||"")+'"></div></div><div class="r3">'
+    +'<div class="fld"><label>Intérimaires</label><input type="number" data-t="nb" value="'+esc(I.nb||"")+'"></div>'
+    +'<div class="fld"><label>Heures</label><input type="number" data-t="h" value="'+esc(I.h||"")+'"></div>'
+    +'<div class="fld"><label>Montant HT (€)</label><input type="number" step="0.01" data-t="ht" value="'+esc(I.ht||"")+'"></div></div></div>';
+    if(I.deb&&I.fin&&I.ht){const tot=jours(I.deb,I.fin)+1,l=[];let y=I.deb.slice(0,7);
+      while(y<=I.fin.slice(0,7)){const a=ymDeb(y)>I.deb?ymDeb(y):I.deb,z=ymFin(y)<I.fin?ymFin(y):I.fin;
+        l.push(ymLabel(y)+" : "+eur2(parseFloat(I.ht)*((jours(a,z)+1)/tot)));y=ymAdd(y,1);}
+      b+='<div class="ck ok"><span class="i">AUTO</span><span>Répartition sur '+tot+" jours — "+l.join(" · ")+".</span></div>";}}
+  else if(PV.step===0){
+    b+='<div class="opts">'+DOCS.filter(d=>d.id!=="import").map(d=>'<button class="opt '+(P.doc===d.id?"sel":"")+'" data-doc="'+d.id+'"><span class="t">'+d.l+'</span><span class="d">'+d.d+"</span></button>").join("")+"</div>";}
+  else if(st[PV.step]==="Nature"){
+    const D={cdi:"Durée indéterminée",cdd_rempl:"Remplacement d'un salarié absent",cdd_surcroit:"Accroissement temporaire d'activité",saisonnier:"Potagers",avenant:"Modifie le poste ou la rémunération"};
+    b+='<div class="opts">'+["cdi","cdd_rempl","cdd_surcroit","saisonnier","avenant"].map(k=>{
+      const dis=k==="saisonnier"&&SITES[s.site].regime!=="potager";
+      return '<button class="opt '+(P.nat===k?"sel":"")+'" data-nat="'+k+'"'+(dis?" disabled":"")+'><span class="t">'+NATURES[k]+'</span><span class="d">'+(dis?"Réservé aux potagers":D[k])+"</span></button>";}).join("")+"</div>";}
+  else if(st[PV.step]==="Informations"){
+    if(P.doc==="contrat"){
+      const cc=cur(s),cp=cc?pdef(s,cc.p):null;
+      const filtre=P.nat==="avenant"&&cp&&!P.tout;
+      const list=filtre?postesEvolution(s,false):POSTES[SITES[s.site].regime].slice().sort((a,b)=>a.rk-b.rk);
+      const p=pdef(s,P.poste);
+      if(P.nat==="avenant"&&cp){
+        const n=postesEvolution(s,false).length;
+        b+='<div class="ck '+(filtre?"info":"warn")+'" style="margin-bottom:14px"><span class="i">'+(filtre?"FILTRE":"OUVERT")+"</span><span>"
+        +(filtre
+          ?"Pôle <b>"+esc(POLES[poleDe(s)]||"—")+(spoleDe(s)?" — "+esc(SPOLES[spoleDe(s)]):"")+"</b> : seuls les postes de rang équivalent ou supérieur sont proposés"+(n<=1?" — aucune évolution n'existe au-dessus de « "+esc(cp.l)+" » dans ce pôle":"")+". "
+           +'<button class="lnk" data-tout="1">Afficher tous les postes</button>'
+          :"Tous les postes sont affichés, y compris un autre pôle ou un rang inférieur. Un tel changement exige l'accord écrit du salarié. "
+           +'<button class="lnk" data-tout="0">Revenir au pôle '+esc(POLES[poleDe(s)]||"")+"</button>")
+        +"</span></div>";}
+      b+='<div class="box"><p class="boxh">'+(P.nat==="avenant"?"Nouvelle situation":"Poste et rémunération")+"</p>"
+      +'<div class="fld"><label>Poste</label><select data-v="poste"><option value="">— choisir —</option>'
+      +list.map(x=>'<option value="'+x.id+'"'+(P.poste===x.id?" selected":"")+">"+x.l+(x.s===null&&x.taux===undefined?" — à compléter":"")+"</option>").join("")+"</select>"
+      +'<p class="hint">'+(p?"niveau "+(p.n||"—")+" · échelon "+(p.e||"—")+(p.c?" · coeff "+p.c:"")+(p.statut?" · "+p.statut:""):"—")+"</p></div><div class=\"r2\">"
+      +'<div class="fld"><label>Heures / semaine</label><input data-v="hh" class="lock" readonly value="'+esc(P.hh)+'"></div>'
+      +'<div class="fld"><label>Brut mensuel (€)</label><input data-v="sal" class="'+(P.mode==="exception"?"":"lock")+'"'+(P.mode==="exception"?"":" readonly")+' value="'+esc(P.sal)+'"></div></div>'
+      +'<div class="fld"><label>Source du montant</label><select data-v="mode"><option value="grille"'+(P.mode==="grille"?" selected":"")+'>Grille du référentiel — verrouillé</option><option value="exception"'+(P.mode==="exception"?" selected":"")+'>Exception — saisie libre</option></select></div>'
+      +(P.mode==="exception"?'<div class="fld"><label>Motif, enregistré au journal</label><input data-v="motif" value="'+esc(P.motif)+'"></div>':"")
+      +'<div class="r2"><div class="fld"><label>Date d\'effet</label><input type="date" data-v="eff" value="'+P.eff+'"></div>'
+      +(P.nat!=="avenant"?'<div class="fld"><label>Période d\'essai (mois)</label><input type="number" min="0" max="4" data-v="es" value="'+esc(P.es)+'"></div>':"")+"</div></div>"
+      +(["cdd_rempl","cdd_surcroit","saisonnier"].indexOf(P.nat)>=0?'<div class="box"><p class="boxh">Durée déterminée</p>'
+        +(P.nat==="cdd_rempl"?'<div class="fld"><label>Terme</label><select data-v="terme"><option value="precis"'+(P.terme==="precis"?" selected":"")+'>Précis — date de fin connue</option><option value="imprecis"'+(P.terme==="imprecis"?" selected":"")+'>Imprécis — retour du salarié absent</option></select></div>':"")
+        +(!(P.nat==="cdd_rempl"&&P.terme==="imprecis")?'<div class="fld"><label>Date de fin</label><input type="date" data-v="fin" value="'+P.fin+'"></div>':"")
+        +(P.nat==="cdd_rempl"?'<div class="r2"><div class="fld"><label>Salarié remplacé</label><input data-v="rempl" value="'+esc(P.rempl)+'"></div>'
+          +'<div class="fld"><label>Motif de l\'absence</label><select data-v="motifAbs">'+["congés payés","maladie","convenances personnelles","congé maternité"].map(m=>"<option"+(P.motifAbs===m?" selected":"")+">"+m+"</option>").join("")+"</select></div></div>":"")+"</div>":"");}
+    else if(P.doc==="rupture_essai"){
+      b+='<div class="box"><p class="boxh">Trois informations</p>'
+      +'<div class="fld"><label>Prise d\'effet du contrat</label><input class="lock" readonly value="'+dc(s.ent)+'"><p class="hint">Vient de la fiche</p></div><div class="r2">'
+      +'<div class="fld"><label>Période d\'essai (mois)</label><input type="number" min="1" max="4" data-v="es" value="'+esc(P.es)+'"></div>'
+      +'<div class="fld"><label>Renouvelée le</label><input type="date" data-v="renouv" value="'+P.renouv+'"><p class="hint">Vide = bloc supprimé</p></div></div>'
+      +'<div class="fld"><label>Date de sortie des effectifs</label><input type="date" data-v="sortie" value="'+P.sortie+'"></div></div>'
+      +'<div class="ck ok"><span class="i">AUTO</span><span>Le délai de prévenance est calculé depuis l\'ancienneté. Les trois options non retenues sont supprimées du document.</span></div>';}
+    else if(P.doc==="med"){
+      b+='<div class="box"><p class="boxh">Une seule information</p>'
+      +'<div class="fld"><label>Nom et adresse</label><input class="lock" readonly value="'+esc(s.pr+" "+s.no+" — "+s.ad)+'"><p class="hint">Vient de la fiche</p></div>'
+      +'<div class="fld"><label>Début de l\'absence</label><input type="date" data-v="abs" value="'+P.abs+'"></div></div>'
+      +'<div class="ck ok"><span class="i">AUTO</span><span>Délai de 15 jours et fondement R.1237-13 constants.</span></div>';}
+    else if(P.doc==="pret"){const m=P.montant?parseFloat(P.montant):null;
+      b+='<div class="box"><p class="boxh">Montant du prêt</p>'
+      +'<div class="fld"><label>Montant (€)</label><input type="number" min="0" step="50" data-v="montant" value="'+esc(P.montant)+'" placeholder="'+PARAM.pretMax+' maximum"></div>'
+      +(m?'<p class="hint">'+PARAM.pretDuree+" mensualités de "+eur2(m*(1+PARAM.pretTaux/100)/PARAM.pretDuree)+" — total "+eur2(m*(1+PARAM.pretTaux/100))+"</p>":"")+"</div>";}
+    else if(P.doc==="attestation"){const c=cur(s),p=c?pdef(s,c.p):null;
+      b+='<div class="ck ok" style="margin-bottom:14px"><span class="i">AUTO</span><span>Aucune saisie : les huit champs du modèle viennent de la fiche.</span></div>'
+      +'<div class="box"><div class="dl" style="background:transparent">'
+      +'<div style="padding:8px 0"><div class="k">Nom et prénom</div><div class="v">'+esc(s.pr)+" "+esc(s.no)+"</div></div>"
+      +'<div style="padding:8px 0"><div class="k">Naissance</div><div class="v num">'+dc(s.na)+"</div></div>"
+      +'<div style="padding:8px 0"><div class="k">Adresse</div><div class="v">'+esc(s.ad)+"</div></div>"
+      +'<div style="padding:8px 0"><div class="k">Type de contrat</div><div class="v">'+(NATURES[s.h[0]?s.h[0].nat:"cdi"]||"—")+"</div></div>"
+      +'<div style="padding:8px 0"><div class="k">Date de début</div><div class="v num">'+dc(s.ent)+"</div></div>"
+      +'<div style="padding:8px 0"><div class="k">Qualité</div><div class="v">'+(p?esc(p.l):"—")+"</div></div>"
+      +'<div style="padding:8px 0"><div class="k">Rémunération</div><div class="v num">'+(c&&c.s?eur2(c.s):(c&&c.taux?eur2(c.taux)+" /h":"—"))+"</div></div></div></div>";}}
+  else{const cs=ctrl(),blk=cs.some(x=>x[0]==="stop"),body=P.doc==="contrat"?docContrat():docAutre();
+    if(PV.gen&&!blk)b+='<div class="ck ok" style="margin-bottom:14px"><span class="i">FAIT</span><span>Document généré depuis le modèle Docs, classé dans <b>Salariés / '+esc(s.pr+" "+s.no)+"</b>, PDF exporté, journal mis à jour"+(P.doc==="contrat"?", nouvelle situation ajoutée au parcours":"")+(P.doc==="rupture_essai"?", date de sortie enregistrée":"")+'.</span></div><div class="doc">'+body+"</div>";
+    else b+='<p class="boxh">Contrôles</p>'+cs.map(x=>'<div class="ck '+x[0]+'"><span class="i">'+(x[0]==="stop"?"STOP":x[0]==="warn"?"VOIR":"OK")+"</span><span>"+x[1]+"</span></div>").join("")
+      +'<p class="boxh" style="margin-top:18px">Aperçu — mise en page du modèle Docs</p><div class="doc">'+body+"</div>"
+      +'<div class="leg"><span><i style="background:#FBF1C7">&nbsp;&nbsp;</i> fiche ou saisie</span><span><i style="background:#DEEBF7">&nbsp;&nbsp;</i> référentiel ou calcul</span><span><i style="background:#FBEBEB">&nbsp;&nbsp;</i> manquant</span></div>';}
+  $("p-body").innerHTML=b;$("p-body").scrollTop=0;bindPanel();pFoot();
+}
+function bindPanel(){
+  const bd=$("p-body");
+  bd.querySelectorAll("[data-ty]").forEach(x=>x.onclick=()=>{P.nv.ty=x.dataset.ty;renderPanel();});
+  bd.querySelectorAll("[data-tout]").forEach(x=>x.onclick=()=>{P.tout=x.dataset.tout==="1";renderPanel();});
+  bd.querySelectorAll("[data-doc]").forEach(x=>x.onclick=()=>{P.doc=x.dataset.doc;P.nat=null;
+    if(P.doc==="contrat")PV.step=1;else{prefill();PV.step=pSteps().indexOf("Informations");}
+    if(P.doc==="rupture_essai"){const s=SAL.find(y=>y.id===PV.sid);P.es=String((s.h[0]&&s.h[0].es)||2);}renderPanel();});
+  bd.querySelectorAll("[data-nat]").forEach(x=>x.onclick=()=>{P.nat=x.dataset.nat;prefill();PV.step=2;renderPanel();});
+  const wire=(attr,obj)=>bd.querySelectorAll("[data-"+attr+"]").forEach(el=>{
+    const k=el.getAttribute("data-"+attr);
+    const h=()=>{obj[k]=el.value;
+      if(["poste","mode","terme","montant","renouv","sortie","h","s","deb","fin","ht"].indexOf(k)>=0){
+        if(k==="poste"){const s=SAL.find(y=>y.id===PV.sid),p=pdef(s,P.poste);
+          if(p){P.hh=p.annualise?"35":(p.h!==null&&p.h!==undefined?String(p.h):"");if(P.mode!=="exception")P.sal=p.s!==null&&p.s!==undefined?String(p.s):"";}}
+        if(k==="mode"&&P.mode==="grille"){const p=pdef(SAL.find(y=>y.id===PV.sid),P.poste);P.sal=p&&p.s!==null&&p.s!==undefined?String(p.s):"";}
+        const pos=el.selectionStart;renderPanel();
+        const n=$("p-body").querySelector('[data-'+attr+'="'+k+'"]');
+        if(n){try{n.focus();if(n.type!=="date"&&n.tagName!=="SELECT"&&pos!=null)n.setSelectionRange(pos,pos);}catch(e){}}
+        return;}
+      pFoot();};
+    el.addEventListener("input",h);el.addEventListener("change",h);});
+  wire("v",P);wire("n",P.nv);wire("i",P.im);wire("r",P.rf);wire("t",P.it);
+  bd.querySelectorAll("[data-p]").forEach(el=>{const h=()=>{PARAM[el.dataset.p]=el.value===""?null:parseFloat(el.value);pFoot();};
+    el.addEventListener("input",h);el.addEventListener("change",h);});
+}
+function pFoot(){
+  const st=pSteps(),s=PV.sid?SAL.find(x=>x.id===PV.sid):null;
+  $("p-back").style.display=(PV.step>0&&PV.mode==="doc")?"":"none";
+  const set=(t,d,n)=>{$("p-next").textContent=t;$("p-next").disabled=!!d;$("p-note").textContent=n||"";};
+  if(PV.mode==="nouveau"){const N=P.nv,ok=N.pr.trim()&&N.no.trim()&&N.na&&N.ad.trim()&&N.ent&&(N.ty!=="stg"||(N.fin&&N.ecole.trim()));
+    return set("Créer la fiche",!ok,ok?"":"Champs obligatoires manquants");}
+  if(PV.mode==="situ"){const h=parseFloat(P.hh),sv=parseFloat(P.sal);
+    const bad=SITES[s.site].regime==="hcr"&&h>35&&sv&&sv/hEq(h)<PARAM.smic;
+    return set("Enregistrer la correction",!P.poste||!P.eff||bad,bad?"Rémunération sous le SMIC":"");}
+  if(PV.mode==="fin")return set("Enregistrer la sortie",!(P.sortie&&P.sortie>=s.ent));
+  if(PV.mode==="import")return set("Rattacher le document",!P.im.nom.trim());
+  if(PV.mode==="poste"){const R=P.rf,h=parseFloat(R.h),sv=parseFloat(R.s);
+    const bad=R.reg==="hcr"&&h>35&&sv&&sv/hEq(h)<PARAM.smic;
+    return set(R.id?"Enregistrer":"Ajouter le poste",!R.l.trim()||bad,bad?"Rémunération sous le SMIC":"");}
+  if(PV.mode==="param")return set("Enregistrer",false);
+  if(PV.mode==="interim"){const I=P.it;return set("Enregistrer la facture",!(I.ag.trim()&&I.deb&&I.fin&&I.ht&&I.nb));}
+  if(st[PV.step]==="Vérification"){const cs=ctrl(),blk=cs.some(x=>x[0]==="stop");
+    return set(PV.gen&&!blk?"Terminer":"Générer le document",blk,blk?cs.filter(x=>x[0]==="stop").length+" bloquant(s)":"");}
+  const k=st[PV.step];
+  set("Continuer",k==="Document"?!P.doc:k==="Nature"?!P.nat:false);
+}
+$("p-x").onclick=closePanel;$("ov").onclick=closePanel;
+$("p-back").onclick=()=>{if(PV.step>0){PV.step--;PV.gen=false;renderPanel();}};
+$("p-next").onclick=()=>{
+  const st=pSteps(),s=PV.sid?SAL.find(x=>x.id===PV.sid):null;
+  if(PV.mode==="nouveau"){const N=P.nv,stg=N.ty==="stg";
+    const o={id:nextId,ty:N.ty,pr:N.pr.trim(),no:N.no.trim(),g:N.g,na:N.na,ad:N.ad.trim(),sj:N.sj,site:N.site,ent:N.ent,out:null,h:[]};
+    if(stg){o.fin=N.fin;o.ecole=N.ecole.trim();o.tuteur=N.tuteur.trim();o.grat=parseFloat(N.grat)||0;
+      o.h=[{d:N.ent,p:POSTES[SITES[N.site].regime][0].id,hh:35,s:o.grat,nat:"stage",m:"Convention de stage"}];}
+    SAL.push(o);SID=nextId++;TAB="profil";
+    Object.assign(P.nv,{ty:"sal",pr:"",no:"",g:"m",na:"",ad:"",sj:"fr",site:"arpege",ent:"",fin:"",ecole:"",tuteur:"",grat:""});
+    closePanel();toast(stg?"Fiche stagiaire créée. Importez la convention.":"Fiche créée. Ajoutez son premier contrat.");render();return;}
+  if(PV.mode==="situ"){const e=s.h[PV.idx];
+    e.p=P.poste;e.hh=parseFloat(P.hh)||0;e.s=parseFloat(P.sal)||0;e.d=P.eff;e.nat=P.nat;e.m=P.motif||e.m;
+    s.h.sort((a,b)=>a.d.localeCompare(b.d));
+    if(s.h.length&&s.h[0].d>s.ent)s.ent=s.h[0].d;
+    if(s.h.length&&s.h[0].d<s.ent)s.ent=s.h[0].d;
+    closePanel();toast("Situation corrigée.");render();return;}
+  if(PV.mode==="fin"){s.out=P.sortie;closePanel();toast("Fin de contrat au "+dc(P.sortie)+".");render();return;}
+  if(PV.mode==="import"){JOURNAL.unshift({id:nextJ++,d:P.im.d||iso(TODAY),doc:"import",nat:null,sal:PV.sid,by:"V. Contrôle de gestion",src:"imp",nom:P.im.nom.trim(),cat:P.im.cat});
+    closePanel();toast("Document rattaché à la fiche.");render();return;}
+  if(PV.mode==="poste"){const R=P.rf,arr=POSTES[R.reg];
+    const nid=R.id||R.l.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").slice(0,28);
+    const o={id:nid,l:R.l.trim(),n:R.n.trim()||null,e:R.e.trim()||null,
+      h:R.h===""?null:parseFloat(R.h),s:R.s===""?null:parseFloat(R.s),rk:parseInt(R.rk,10)||99};
+    if(R.c.trim())o.c=R.c.trim();if(R.statut.trim())o.statut=R.statut.trim();
+    const i=arr.findIndex(x=>x.id===nid);
+    if(i>=0){o.taux=arr[i].taux;o.annualise=arr[i].annualise;arr[i]=o;}else arr.push(o);
+    closePanel();toast(R.id?"Poste mis à jour. Le prochain document utilisera cette valeur.":"Poste ajouté au référentiel.");render();return;}
+  if(PV.mode==="param"){closePanel();toast("Paramètres enregistrés. Les contrôles sont recalculés.");render();return;}
+  if(PV.mode==="interim"){const I=P.it;
+    INTERIM.push({id:nextIt++,num:I.num.trim()||String(nextIt),ag:I.ag.trim(),qualif:I.qualif.trim(),site:I.site,
+      d:iso(TODAY),deb:I.deb,fin:I.fin,nb:parseInt(I.nb,10)||0,h:parseFloat(I.h)||0,ht:parseFloat(I.ht)||0,ttc:(parseFloat(I.ht)||0)*1.2});
+    Object.assign(P.it,{num:"",ag:"",qualif:"",deb:"",fin:"",nb:"",h:"",ht:""});
+    closePanel();toast("Facture enregistrée et répartie sur les mois couverts.");render();return;}
+  if(st[PV.step]==="Vérification"){const cs=ctrl();if(cs.some(x=>x[0]==="stop"))return;
+    if(PV.gen){closePanel();render();return;}
+    if(P.doc==="contrat"&&P.poste&&P.eff){const p=pdef(s,P.poste);
+      s.h.push({d:P.eff,p:P.poste,hh:parseFloat(P.hh)||0,s:parseFloat(P.sal)||0,taux:p&&p.taux?p.taux:undefined,
+        nat:P.nat,es:P.nat!=="avenant"?parseInt(P.es,10):undefined,fin:P.fin||undefined,m:P.nat==="avenant"?(P.motif||"Avenant"):"Embauche"});
+      s.h.sort((a,b)=>a.d.localeCompare(b.d));if(P.eff<s.ent)s.ent=P.eff;}
+    if(P.doc==="rupture_essai"&&P.sortie)s.out=P.sortie;
+    JOURNAL.unshift({id:nextJ++,d:iso(TODAY),doc:P.doc,nat:P.nat||null,sal:s.id,by:"V. Contrôle de gestion",src:"gen"});
+    PV.gen=true;renderPanel();return;}
+  PV.step=Math.min(PV.step+1,st.length-1);renderPanel();
+};
+$("cta").onclick=()=>{if(VUE==="interim")return openPanel("interim",null);
+  if(VUE==="ref")return openPoste("hcr",null);openPanel("nouveau",null);};
+document.querySelectorAll("nav.side button[data-v]").forEach(b=>b.onclick=()=>{VUE=b.dataset.v;SID=null;render();window.scrollTo({top:0});});
+let tt;function toast(m){$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),3600);}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
+render();
+</script>
+</body>
+</html>
